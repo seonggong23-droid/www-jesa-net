@@ -47,6 +47,7 @@ body { font: 16px/1.5 'Galmuri11', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-
 .card p { margin: 0; font-size: clamp(13px, 2.8cqw, 18px); color: var(--dim); }
 #start { cursor: pointer; }
 #start .go { color: #f6ad78; animation: blink 1.4s steps(2) infinite; }
+#start .tip { margin-top: 1cqw; font-size: clamp(11px, 2.2cqw, 14px); color: #7d7262; word-break: keep-all; white-space: pre-line; }
 /* 끝: 실제 게임의 첫 화면(desk.jpg + 전원 안내)으로 넘겨 주는 자리 */
 #hand { position: absolute; inset: 0; display: grid; place-items: center; background: #000; opacity: 0; transition: opacity 1.4s linear; }
 #hand.on { opacity: 1; }
@@ -1071,7 +1072,14 @@ window.addEventListener('keydown', e => { if (e.isComposing || e.keyCode === 229
 
 /* ── 시작 · 끝 · 건너뛰기 ── */
 const fade = $('#fade'), hand = $('#hand');
-function begin() { if (started) return; started = true; $('#start').hidden = true; audioOn(); fade.style.opacity = 0; enter(S); }
+/* 게임 안이면 누른 그 순간에 게임 화면 전체를 전체 화면으로 (index.html 의 jesaFS · 같은 출처) — 지원하지 않거나 막히면 그냥 넘어감 */
+const fsAuto = () => { if (EMBED) try { parent.jesaFS && parent.jesaFS.auto(); } catch (e) {} };
+/* 아이폰 사파리는 전체 화면 기능이 없음 → 홈 화면에 추가해서 열면 꽉 참 (게임이 맨 바깥 창일 때만 · 홈 화면에서 연 경우는 빼고) */
+try {
+  const top1 = EMBED ? parent === top : window === top, home = navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+  if (/iPhone|iPod/.test(navigator.userAgent) && top1 && !home) { const t = document.createElement('p'); t.className = 'tip'; t.textContent = '아이폰은 Safari 에서 공유 → ‘홈 화면에 추가’ 로 열면\n전체 화면으로 볼 수 있습니다'; $('#start').appendChild(t); }
+} catch (e) {}
+function begin() { if (started) return; started = true; fsAuto(); $('#start').hidden = true; audioOn(); fade.style.opacity = 0; enter(S); }
 $('#start').addEventListener('click', e => { e.stopPropagation(); begin(); });   /* 시작 누름이 장면 클릭으로 이어지지 않게 */
 function finish(skipped) {
   if (ended) return; ended = true; busy = true; label.hidden = true; dlg.hidden = true; photo.hidden = true; $('#back').hidden = true; $('#skip').hidden = true; fade.style.opacity = 1;
@@ -1080,7 +1088,7 @@ function finish(skipped) {
   else setTimeout(() => { hand.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => hand.classList.add('on'))); amb({ eng: F.gen ? .08 : 0, room: .05 }); }, skipped ? 300 : 1300);
   try { if (parent !== window) parent.postMessage({ opening3d: 'done', skipped }, '*'); } catch (e) {}   // 부모는 보낸 창(e.source)으로 거름 — 포털과 같은 방식
 }
-$('#skip').addEventListener('click', e => { e.stopPropagation(); audioOn(); started = true; $('#start').hidden = true; finish(true); });
+$('#skip').addEventListener('click', e => { e.stopPropagation(); fsAuto(); audioOn(); started = true; $('#start').hidden = true; finish(true); });
 function applyAll() { [S1, S2, S3].forEach(s => s.apply()); $('#inv').hidden = !(F.cd && !F.ins); }
 $('#again').addEventListener('click', () => {
   Object.assign(F, F0, { said: {} }); applyAll(); ended = false; busy = false; hand.classList.remove('on'); hand.hidden = true; $('#skip').hidden = false;
