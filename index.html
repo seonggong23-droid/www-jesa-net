@@ -6,6 +6,7 @@
 <title>www-jesa-net/game</title>
 <!-- 링크 미리보기 (카카오톡 · 문자 · SNS): 주소는 GitHub Pages 사이트 기준 — 저장소 이름이 바뀌면 아래 주소도 바꿔야 함. 큰 favicon 보다 앞에 둬야 미리보기 로봇이 빨리 찾음 -->
 <meta name="description" content="위층 오빠 방에는 컴퓨터가 있다. 오빠는 2423년 1월 1일에 사라졌다. 오빠를 찾을 수 있을까...">
+<meta name="author" content="_hyeokjin.jeon">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="www-jesa-net/game">
@@ -155,6 +156,7 @@
   @media (prefers-reduced-motion: reduce) { .av .mob, .av .mob .pl { animation: none; } }
   .av { flex: none; width: 58px; height: 58px; border-radius: 5px; border: 2px solid #fff; background: linear-gradient(#f4f7ff, #c9d8f5); box-shadow: 0 0 0 1px #00309c; display: grid; place-items: center; font-size: 34px; }
   #welcome .wbot { position: absolute; bottom: 26px; left: 30px; right: 30px; display: flex; justify-content: space-between; font-size: 13px; }
+  #welcome .wcopy { position: absolute; bottom: 7px; left: 0; right: 0; text-align: center; font-size: 11px; letter-spacing: .3px; opacity: .55; pointer-events: none; user-select: none; }
   #welcome .msg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: italic 32px Tahoma, sans-serif; display: none; }
   .skip { position: fixed; right: 14px; bottom: 12px; z-index: 100001; color: #777; font-size: 11px; cursor: pointer; background: none; border: 0; display: none; }
 
@@ -612,7 +614,7 @@
   }
   /* ───── 윈도우 XP 비트맵 글꼴 느낌: 영문 · 숫자는 도트 글꼴, 한글은 굴림 ───── */
   :root { --xpf: "DotGothic16", Gulim, "굴림", Dotum, "돋움", Tahoma, sans-serif; }
-  #desk, #desk *, #task, #task *, #smenu, #smenu *, #balloon, #balloon *, #volpop, #volpop *, #welcome .user, #welcome .user *, #welcome .wl p, #welcome .wbot { font-family: var(--xpf) !important; -webkit-font-smoothing: none; }
+  #desk, #desk *, #task, #task *, #smenu, #smenu *, #balloon, #balloon *, #volpop, #volpop *, #welcome .user, #welcome .user *, #welcome .wl p, #welcome .wbot, #welcome .wcopy { font-family: var(--xpf) !important; -webkit-font-smoothing: none; }
   #startb { font-family: "Franklin Gothic Medium", Tahoma, sans-serif !important; }
   #desk .w textarea { font-family: "DotGothic16", GulimChe, "굴림체", Gulim, monospace !important; font-size: 13px; }
   /* 수사 노트 폴더의 파일들: 크게 · 줄 간격 넓게 */
@@ -1100,6 +1102,7 @@ body.suson #balloon { right: 270px; }
   </div>
   <div class="msg" id="wmsg">환영합니다</div>
   <div class="wbot"><span>⏻ 컴퓨터 끄기</span><span>내 컴퓨터</span></div>
+  <div class="wcopy">© 2026 _hyeokjin.jeon</div>
 </div>
 <div class="scr" id="bsod"></div>
 <div class="scr" id="bye"></div>
