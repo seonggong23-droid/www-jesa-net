@@ -32,7 +32,7 @@
 <!--
   Jesa XP — 아포칼립스 제사교 게임 (바탕화면 쪽)
   이 파일이 원본입니다. 만드는 과정(빌드) 없이 이 파일을 바로 고칩니다. 홈페이지 쪽 원본은 jesa.html 입니다.
-  그림 · 소리 · 영상은 img/ · snd/ · v/ · fonts/ 폴더와 이 파일 안 base64에 들어 있습니다. 효과음(snd/sfx)은 tools/make_sfx.py 로 직접 만든 소리입니다.
+  그림 · 소리 · 영상은 img/ · snd/ · v/ · fonts/ 폴더와 이 파일 안 base64에 들어 있습니다. 효과음(snd/sfx): 클릭 · 알림 · 부팅 · 백색소음 · 타자는 무료 효과음 원본, 나머지는 tools/make_sfx.py 로 원본에서 잘라 만들거나 계산한 소리입니다.
 -->
 <style>
   :root { --rot: 0; }
@@ -1242,19 +1242,21 @@ body.suson #balloon { right: 270px; }
     try { localStorage.setItem('jesa_vol', JSON.stringify({ vols: VOLS, mute: VMUTE, mv: MV, muted })); } catch (e) {}
     const t = document.getElementById('tvol'); if (t) t.textContent = muted ? '🔇' : '🔊';
   };
-  /* 효과음 파일: snd/sfx/*.mp3 — 모두 tools/make_sfx.py 로 계산해서 만든 소리 (받아 온 소리 없음). 반복하는 소리는 LOOP[k] 초마다 되풀이됨 */
-  const SFXS = ['click', 'boot', 'noise', 'open', 'close', 'min', 'max', 'menu', 'nav', 'switch', 'pop', 'logon', 'logoff', 'alarm', 'error', 'warn', 'balloon', 'letter', 'hdd', 'cdin', 'eject', 'floppy', 'print', 'modem', 'save', 'shutter', 'chan', 'tune', 'gen', 'gencough', 'recycle', 'page', 'plane', 'pin', 'stamp', 'knock', 'step', 'heart', 'iron', 'door', 'drum', 'jingle', 'tick', 'wind', 'spoon', 'glitch', 'crash'];
-  const LOOP = { noise: 12, gen: 2 }, raw = {}, lastPlay = {};
+  /* 효과음 파일: snd/sfx/*.mp3 — click · alarm · boot · noise · type 은 처음부터 쓰던 무료 효과음 원본, 나머지는 tools/make_sfx.py 가 원본에서 잘라 만들거나 계산한 소리.
+     cdin · cdspin · cdseek · eject 는 실제 CD 드라이브를 녹음한 공개(CC0) 소리 (출처: tools/sfx_src/README.md).
+     반복하는 소리: 원본은 파일 전체를 돌리고, LOOP 에 적힌 것은 그 초마다 되풀이됨 */
+  const SFXS = ['click', 'boot', 'noise', 'open', 'close', 'min', 'max', 'menu', 'nav', 'switch', 'pop', 'alarm', 'warn', 'balloon', 'letter', 'hdd', 'cdin', 'cdspin', 'cdseek', 'eject', 'floppy', 'print', 'modem', 'save', 'shutter', 'chan', 'tune', 'gen', 'gencough', 'recycle', 'page', 'plane', 'pin', 'stamp', 'knock', 'step', 'heart', 'iron', 'door', 'drum', 'jingle', 'tick', 'wind', 'spoon', 'glitch', 'crash'];
+  const LOOP = { gen: 2, cdspin: 6 }, raw = {}, lastPlay = {};
   const bytes = k => raw[k] || (raw[k] = fetch(`snd/sfx/${k}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => { delete raw[k]; return null; }));
   const buf = k => bufs[k] || (bufs[k] = bytes(k).then(b => { const c = ac(); return b && c ? new Promise(ok => { const r = c.decodeAudioData(b.slice(0), ok, () => ok(null)); if (r && r.then) r.then(ok, () => ok(null)); }) : null; }).then(b => { if (!b) delete bufs[k]; return b; }));
   let preOn = false; const preload = () => { if (preOn) return; preOn = true; SFXS.reduce((p, k) => p.then(() => buf(k)), Promise.resolve()); };   // 첫 소리가 허락되면 차례로 받아 둠
   ['click', 'boot', 'noise'].forEach(bytes);
-  const loopIt = (s, k) => { s.loop = true; s.loopStart = .1; s.loopEnd = .1 + LOOP[k]; };                                                            // 이음매가 안 들리게 한 주기만 돌림
-  /* o: { rate: 높낮이, at: 몇 초 뒤, late: 이만큼(ms) 늦게 준비되면 안 냄 } */
+  const loopIt = (s, k) => { s.loop = true; if (LOOP[k]) { s.loopStart = .1; s.loopEnd = .1 + LOOP[k]; } };                                                            // 이음매가 안 들리게 한 주기만 돌림
+  /* o: { rate: 높낮이, at: 몇 초 뒤, late: 이만큼(ms) 늦게 준비되면 안 냄, ref: 도중에 줄일 수 있게 ref.g 에 음량을 넣어 줌 } */
   function play(k, v = .8, ch = 'sfx', o = {}) {
     const c = ac(), g0 = bus(ch), t0 = performance.now(); if (!c || !g0) return;
     if (!o.at && t0 - (lastPlay[k] || -99) < 45) return; if (!o.at) lastPlay[k] = t0;                                                                // 같은 소리가 한꺼번에 겹치지 않게
-    buf(k).then(b => { const w = (performance.now() - t0) / 1000; if (!b || w > (o.late || 900) / 1000) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; if (o.rate) s.playbackRate.value = o.rate; g.gain.value = v; s.connect(g); g.connect(g0); s.start(c.currentTime + Math.max(0, (o.at || 0) - w)); });
+    buf(k).then(b => { const w = (performance.now() - t0) / 1000; if (!b || w > (o.late || 900) / 1000) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; if (o.rate) s.playbackRate.value = o.rate; g.gain.value = v; s.connect(g); g.connect(g0); s.start(c.currentTime + Math.max(0, (o.at || 0) - w)); if (o.ref) o.ref.g = g; });
   }
   function tone(f, at, dur, type = 'sine', vol = .12) { const c = ac(), o = bus(TBUS); if (!c || !o) return; const n = c.createOscillator(), g = c.createGain(), t = c.currentTime + at; n.type = type; n.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + dur); n.connect(g); g.connect(o); n.start(t); n.stop(t + dur + .05); }
   const NOISE0 = .1; let noiseG = null;
@@ -1263,9 +1265,9 @@ body.suson #balloon { right: 270px; }
     buf('noise').then(b => { if (!b) { noiseG = null; return; } const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; loopIt(s, 'noise'); g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(NOISE0, c.currentTime + 4); s.connect(g); g.connect(o); s.start(); noiseG = g; });
   }
   function noiseVol(v) { if (!noiseG || noiseG === 'loading') return; const t = ctx.currentTime, g = noiseG.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(v, t + 1.5); }
-  const chime = () => play('logon', .8, 'sfx', { late: 2500 });
-  const bye = () => play('logoff', .8, 'sfx', { late: 2500 });
-  const ding = () => play('error', .7);
+  const chime = () => { [[392, 0], [523, .25], [659, .5], [784, .75], [1046, 1.05]].forEach(([f, t], i) => { tone(f, t, 2.2 - i * .2, 'triangle', .09); tone(f / 2, t, 1.8, 'sine', .05); }); tone(1568, 1.4, 1.6, 'sine', .04); };
+  const bye = () => { [[784, 0], [659, .3], [523, .6], [392, .9]].forEach(([f, t]) => tone(f, t, 1.6, 'triangle', .08)); };
+  const ding = () => { tone(880, 0, .12, 'square', .07); tone(587, .11, .35, 'square', .07); };
   document.addEventListener('click', e => { if (e.target.closest('.ic,.mi,.xbtn,.bb,.tbb,#startb,.it,.tool button,.go,.user,.ti2,#smenu .ft button,.cf,.xtool button,.ptool button,.tk,.wbot span,.xfp div,.wctl button,tr.r,.tctl button,.gctl button')) play('click', .7); }, true);
 
   /* ── 1. 모니터 → CD 로딩 → Jesa XP 로딩 → 로그온 ── */
@@ -1623,7 +1625,7 @@ body.suson #balloon { right: 270px; }
     const w = win('dlg' + (++dn), { dlg: 1, t, w: W, x: (innerWidth - W) / 2 + k, y: innerHeight / 2 - 110 + k,
       body: `<div class="row">${ic}<p>${esc(msg)}</p></div><div class="btns">${btns.map((b, i) => `<button class="xbtn" data-i="${i}">${b}</button>`).join('')}</div>`,
       init: (w, close) => { w.querySelectorAll('.xbtn').forEach(b => b.onclick = () => { close(); cb && cb(+b.dataset.i); }); requestAnimationFrame(() => { w.style.top = Math.max(6, (innerHeight - 30 - w.offsetHeight) / 2 + k) + 'px'; }); } });
-    kind === 'err' ? ding() : play(kind === 'info' ? 'alarm' : 'warn', .6);
+    kind === 'err' ? ding() : play(kind === 'info' ? 'alarm' : 'warn', .5);
     return w;
   }
   const notepad = (key, title, text, opt = {}) => win(key, { t: title + ' - 메모장', ico: opt.ico || '📝', w: opt.w || 540, h: opt.h || 440, cls: opt.cls, x: opt.x, y: opt.y, menu: ['파일(F)', '편집(E)', '서식(O)', '보기(V)', '도움말(H)'],
@@ -3181,6 +3183,22 @@ JESA-TV (476MHz). 놈들 방송국.
     S.start.push(k); S.last = Date.now(); if (wins.cdload && wins.cdload.upd) wins.cdload.upd(); saveGame();
   }
   const replay = () => { try { return ENDK.some(x => endGot(x, endsSeen())); } catch (e) { return false; } };   // 엔딩을 하나라도 봤음 → 두 번째 판부터 빠른 시작
+  /* CD 드라이브: 넣으면 cdin(서랍이 닫힘 → 디스크가 점점 빨라짐 → 헤드가 틱틱) 한 번, 그 뒤로는 파일을 하나 열어 막대가 찰 때마다
+     cdspin(도는 소리)이 7초쯤 다시 나고 cdseek(헤드) 가 틱틱. 다 읽으면 eject(느려지며 멈추고 서랍이 열림) */
+  const cdSnd = { t0: -1e9, in: {}, sp: null };
+  const cdFade = (g, sec) => { const c = ctx; if (!g || !c) return; const t = c.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + sec); };
+  const cdRuns = () => performance.now() - cdSnd.t0 < 8600;                             // cdin 안에 이미 도는 소리가 들어 있는 동안
+  function cdTurn() {                                                                   // 멈춰 가던 디스크가 다시 돎
+    const c = ac(), o = bus('sfx'); if (!c || !o || cdRuns()) return;
+    if (cdSnd.sp) { clearTimeout(cdSnd.sp.tm); cdSnd.sp.tm = setTimeout(cdStop, 7000); return; }
+    const me = cdSnd.sp = { tm: setTimeout(cdStop, 7000) };
+    buf('cdspin').then(b => { if (cdSnd.sp !== me) return; if (!b) { cdSnd.sp = null; return; } const s = c.createBufferSource(), g = c.createGain(), t = c.currentTime; s.buffer = b; loopIt(s, 'cdspin');
+      s.playbackRate.setValueAtTime(.55, t); s.playbackRate.linearRampToValueAtTime(1, t + 1.8); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.34, t + 1.6); s.connect(g); g.connect(o); s.start(t, .1); me.s = s; me.g = g; });
+  }
+  function cdStop(sec = 1.6) {
+    const x = cdSnd.sp; cdSnd.sp = null; if (!x) return; clearTimeout(x.tm); if (!x.s) return; const t = ctx.currentTime;
+    cdFade(x.g, sec); x.s.playbackRate.cancelScheduledValues(t); x.s.playbackRate.setValueAtTime(x.s.playbackRate.value, t); x.s.playbackRate.linearRampToValueAtTime(.5, t + sec); x.s.stop(t + sec + .05);
+  }
   function cdLoad() {
     if (S.cd || wins.cdload) return;
     const touch = () => matchMedia('(pointer: coarse)').matches, W = narrow() ? innerWidth - 12 : Math.min(360, innerWidth - 20);
@@ -3191,8 +3209,8 @@ JESA-TV (476MHz). 놈들 방송국.
         const nope = () => { m.textContent = '취소할 수 없습니다.\n조상님이 기다리십니다.'; ding(); clearTimeout(nt); nt = setTimeout(() => m.textContent = msg, 1700); };
         $('.no9', w).onclick = nope; $('.x', w).onclick = nope;
         ok.onclick = () => { close(); cdReady(); };
-        const sk = $('.sk9', w); if (sk) sk.onclick = () => { close(); cdReady(); };   // 다시 하는 판: 오빠 파일 넷을 안 열어도 바로
-        play('cdin', .9, 'sfx', { late: 2500 });                                          // 서랍이 닫히고 디스크가 도는 소리
+        const sk = $('.sk9', w); if (sk) sk.onclick = () => { cdFade(cdSnd.in.g, .8); cdStop(.8); close(); cdReady(); };   // 다시 하는 판: 오빠 파일 넷을 안 열어도 바로
+        cdSnd.t0 = performance.now(); cdSnd.in = {}; play('cdin', .9, 'sfx', { late: 2500, ref: cdSnd.in });   // 서랍이 닫히고 디스크가 도는 소리
         const n = startN;
         /* 휴대폰 · 태블릿(터치): 위쪽에 두면 다른 창 제목 줄의 ✕ 와 아이콘을 덮음 → 작업 표시줄 바로 위에 붙임 (휴대폰은 가로 꽉, 태블릿은 가운데) */
         const pin = () => requestAnimationFrame(() => { if (!wins.cdload || !(narrow() || touch())) return; const ww = narrow() ? innerWidth - 12 : Math.min(360, innerWidth - 20);
@@ -3200,14 +3218,14 @@ JESA-TV (476MHz). 놈들 방송국.
         w.pin = pin; pin(); addEventListener('resize', pin);
         w.upd = () => {                                                               // 오빠 파일을 하나 열 때마다 칸이 차오름
           if (done || !wins.cdload) return; const k = Math.min(START_N, n()), tgt = 34 + k / START_N * 66;
-          const step = () => { if (!wins.cdload) return; shown = Math.min(tgt, shown + R(3, 9)); bar.style.width = shown + '%'; if (Math.random() < .35) play('hdd', .5); if (shown < tgt) setTimeout(step, R(160, 420)); else if (k >= START_N) finish(); };
-          step();
+          const step = () => { if (!wins.cdload) return; shown = Math.min(tgt, shown + R(3, 9)); bar.style.width = shown + '%'; if (Math.random() < .35 && !cdRuns()) play('cdseek', .55); if (shown < tgt) setTimeout(step, R(160, 420)); else if (k >= START_N) finish(); };
+          cdTurn(); step();
           msg = k >= START_N ? '다 읽어 갑니다...' : '읽는 중... (오빠 컴퓨터가 느리다)'; m.textContent = msg;
           const ck = ks => ks.map(x => `${startDone(x) ? '☑' : '☐'} ${START[x]}`).join(' · ');
           hint.innerHTML = k >= START_N ? '' : `기다리는 동안 오빠 컴퓨터를 둘러보자 <b>${k} / ${START_N}</b><small><i class="ico">${pix('mydocs')}</i> 내 문서: ${ck(['oppa', 'idphoto', 'diary'])}</small><small><i class="ico">${pix('notedir')}</i> 제사교 관련 일지: ${ck(['note'])} <i>(+ 주의할 것)</i></small>`;
           pin();
         };
-        const finish = () => { if (done) return; done = true; setTimeout(() => { msg = '제사넷이 제공하는 본 CD는\n일회용임을 안내드립니다.'; clearTimeout(nt); m.textContent = msg; hint.innerHTML = ''; bar.style.width = '100%'; ok.disabled = false; if (wins.cdload) { focus(wins.cdload); wins.cdload.classList.remove('min'); w.pin(); } play('eject', .8); play('alarm', .6, 'sfx', { at: .9 }); balloon('💿 제사넷 CD', 'CD 를 다 읽었습니다. [완료] 를 누르세요.', () => { if (wins.cdload) focus(wins.cdload); }, 9000); }, 450); };
+        const finish = () => { if (done) return; done = true; setTimeout(() => { msg = '제사넷이 제공하는 본 CD는\n일회용임을 안내드립니다.'; clearTimeout(nt); m.textContent = msg; hint.innerHTML = ''; bar.style.width = '100%'; ok.disabled = false; if (wins.cdload) { focus(wins.cdload); wins.cdload.classList.remove('min'); w.pin(); } cdFade(cdSnd.in.g, .25); cdStop(.25); play('eject', .8); play('alarm', .6, 'sfx', { at: .9 }); balloon('💿 제사넷 CD', 'CD 를 다 읽었습니다. [완료] 를 누르세요.', () => { if (wins.cdload) focus(wins.cdload); }, 9000); }, 450); };
         setTimeout(w.upd, 500);
       } });
   }

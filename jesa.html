@@ -1161,7 +1161,7 @@ var jx = s => { let a = 0xdeadbeef ^ 2427, b = 0x41c6ce57 ^ 2427; for (let i = 0
     const p = custom || pages[key] || locked(label || '이 페이지');
     if (p.multi) { p.multi.forEach((k, i) => setTimeout(() => openApp(k), i * (p.gap ?? 1200))); return; }   // 팝업 여러 개를 시간차로
     if (!isPopup(key, p)) { if (!fromPop) window.SFX && SFX.fx('nav', .7); return showPage(key, p, fromPop); }
-    window.SFX && SFX.fx(p.snd || (/class="lock"/.test(p.h || '') ? 'warn' : 'pop'), .6);
+    p.snd === 'ding' ? ding() : window.SFX && SFX.fx(p.snd || (/class="lock"/.test(p.h || '') ? 'warn' : 'pop'), .6);
     const w = document.createElement('div');
     w.className = 'win'; w.style.zIndex = ++z; w.dataset.key = key;
     const off = (n++ % 4) * 18;                                          // 여러 개가 뜨면 살짝씩 겹쳐서
@@ -1362,7 +1362,7 @@ var jx = s => { let a = 0xdeadbeef ^ 2427, b = 0x41c6ce57 ^ 2427; for (let i = 0
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + dur);
     o.connect(g); g.connect(adst(a)); o.start(t); o.stop(t + dur + .02);
   }
-  const ding = () => { window.SFX && SFX.fx('error', .8); };
+  const ding = () => { tone(880, 0, .12, 'square', .1); tone(587, .11, .35, 'square', .1); };   // 따당
   function noise(sec) {
     const a = audio(); if (!a) return;
     const buf = a.createBuffer(1, Math.floor(a.sampleRate * sec), a.sampleRate), d = buf.getChannelData(0);
@@ -1494,8 +1494,8 @@ var jx = s => { let a = 0xdeadbeef ^ 2427, b = 0x41c6ce57 ^ 2427; for (let i = 0
      볼륨은 아래 VOL 값(0~2)으로 조절. 브라우저 정책상 첫 터치/클릭 이후부터 소리가 납니다.
      파일은 snd/sfx/*.mp3 — tools/make_sfx.py 로 직접 계산해서 만든 소리 (바탕화면과 같이 씀) */
   window.SFX = (function () {
-    const VOL = { type: 1.1, click: .8, alarm: .7, boot: .12, noise: .1 };
-    const LOOP = { type: 8, noise: 12 }, PRE = ['click', 'nav', 'pop', 'alarm', 'warn', 'error', 'letter', 'msg', 'send', 'type', 'balloon', 'close', 'pin', 'stamp', 'save', 'shutter', 'recycle', 'page', 'glitch', 'print', 'modem', 'hdd', 'menu'], lastAt = {};   // LOOP: 이만큼(초)마다 되풀이되는 소리
+    const VOL = { type: 1.3, click: .9, alarm: .8, boot: .12, noise: .1 };   // 원본 무료 효과음 다섯 개의 처음 크기
+    const PRE = ['click', 'nav', 'pop', 'alarm', 'warn', 'letter', 'send', 'type', 'balloon', 'close', 'pin', 'stamp', 'save', 'shutter', 'recycle', 'page', 'glitch', 'print', 'modem', 'hdd', 'menu'], lastAt = {};
     const AC = window.AudioContext || window.webkitAudioContext;
     let ctx = null, wantNoise = false, noiseOn = false, boot = null, typing = null, noiseH = null;
     const bufs = {};
@@ -1520,10 +1520,10 @@ var jx = s => { let a = 0xdeadbeef ^ 2427, b = 0x41c6ce57 ^ 2427; for (let i = 0
       ensure().then(c => c && c.state === 'running' && buf(k)).then(b => {
         if (!b || h.dead || (!o.loop && k !== 'boot' && performance.now() - t0 > 900)) return;   // 너무 늦게 준비되면 안 냄
         preload();
-        const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; if (o.loop) { s.loop = true; s.loopStart = .1; s.loopEnd = .1 + LOOP[k]; }
+        const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.loop = !!o.loop;
         const t = ctx.currentTime;
         if (o.fade) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + o.fade); } else g.gain.value = vol;
-        s.connect(g); g.connect(mgain()); s.start(0, o.offset ? .1 + o.offset % LOOP[k] : 0); h.src = s; h.g = g;
+        s.connect(g); g.connect(mgain()); s.start(0, o.offset ? o.offset % b.duration : 0); h.src = s; h.g = g;
       });
       return h;
     }
@@ -1536,7 +1536,7 @@ var jx = s => { let a = 0xdeadbeef ^ 2427, b = 0x41c6ce57 ^ 2427; for (let i = 0
     return {
       click: () => play('click', VOL.click),
       alarm: () => play('alarm', VOL.alarm),
-      msg: () => play('msg', .7),                      // 대화창에서 상대 메세지가 올 때
+      msg: () => play('alarm', VOL.alarm * .6),        // 대화창에서 상대 메세지가 올 때
       letter: () => play('letter', .8),                // 쪽지 도착 (똑똑 · 딩동)
       fx: (k, v = .7) => play(k, v),                   // 나머지 효과음: snd/sfx 의 이름 그대로
       boot: () => { boot = play('boot', VOL.boot); },
@@ -3753,7 +3753,7 @@ ${postKeys().map(k => `  ${k}: ${CLUE_DESC[k]}`).join('\n')}
     window.jesaToast = toast;
     const eBox = (key, t, msg, kind) => {
       const k = 'er_' + key; if (open[k]) { open[k].style.zIndex = ++z; return; }
-      baseOpen(k, '', { t, pop: 1, snd: kind ? 'pop' : 'error', h: `<div class="ebox"><i class="eic${kind ? ' i' : ''}" aria-hidden="true">${kind ? 'i' : '✕'}</i><p>${msg}</p></div><p class="eokp"><button class="eok">확인</button></p>`,
+      baseOpen(k, '', { t, pop: 1, snd: kind ? 'pop' : 'ding', h: `<div class="ebox"><i class="eic${kind ? ' i' : ''}" aria-hidden="true">${kind ? 'i' : '✕'}</i><p>${msg}</p></div><p class="eokp"><button class="eok">확인</button></p>`,
         init: b => { const o = b.querySelector('.eok'); o.onclick = () => b.parentElement.querySelector('.x').click(); o.focus({ preventScroll: true }); } });
     };
     const noPrint = () => eBox('print', '인쇄', '프린터가 응답하지 않습니다.<br>전원과 연결을 확인하십시오.');
