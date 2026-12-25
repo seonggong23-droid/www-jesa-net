@@ -17,6 +17,13 @@
 
 제작자가 기획하고 방향을 정했으며, 코드와 글의 일부는 제작자의 지시에 따라 AI(Anthropic의 Claude)로 만들었습니다.
 
+영상 가운데 아래 12편은 **AI로 만든 영상과 음성**입니다. 나오는 사람 · 가게 · 방송은 모두 꾸며 낸 것이며 실제 인물이나 단체와 관계가 없습니다.
+
+- 파일: `v/` 의 `relief` · `news` · `lastmin` · `shoes` · `comm` · `keycap` · `sep17` · `porco` · `rite3` · `pcroom` · `window` · `apple`
+- 화면: 제작자가 Google Flow 로 만든 장면을 자르고 이어 붙인 뒤, 자막과 옛날 비디오 느낌을 입혔습니다. 포르코 광고의 골목 그림은 공개 모델 FLUX.2 klein 으로 그렸습니다.
+- 목소리: 광고 성우 목소리는 공개 음성 합성 모델 Qwen3-TTS 로 만들었고, 실제 성우의 목소리를 흉내 내거나 복제하지 않았습니다. 나머지 대사는 Google Flow 의 음성입니다.
+- 음악: 광고 음악은 새로 지은 가락을 프로그램으로 합성했습니다.
+
 ## 외부 자료
 
 아래 자료는 각자의 라이선스를 따릅니다. 라이선스 글은 함께 들어 있습니다.
@@ -32,6 +39,8 @@
 효과음(`snd/sfx/`, 48개) 가운데 `click` · `alarm` · `boot` · `noise` · `type` 다섯 개는 제작자가 고른 무료 효과음입니다. 창 · 메뉴 · 알림 · 디스크 소리는 이 다섯 개를 자르고 높낮이를 바꿔 만들었고, 노크 · 문 · 북처럼 비슷한 원본이 없는 소리는 프로그램으로 직접 합성했습니다.
 
 CD 드라이브 소리(`cdin` · `cdspin` · `cdseek` · `eject`)는 Freesound 에 CC0(퍼블릭 도메인)로 공개된 실제 드라이브 녹음을 잘라 이었습니다: sed4906 의 Disc drive close(556489) · eject(556488) · reading(556490), SamsterBirdies 의 DVD disc drive spinup/down(594043), EzoGaming 의 CD Seeking(613792).
+
+새 영상 12편의 효과음(발소리 · 비 · 귀뚜라미 · 숨소리 · 옷 스치는 소리 등)도 Freesound 에 CC0 로 공개된 녹음을 썼습니다: lzmraul(389453) · krokoi63(415518) · shelbyshark(476443) · TariqMK(497151) · lartti(523833) · brittgym98(532649) · Rico_Casazza(538930) · aidansamuel(540128) · sidequesting(541545, 618962) · cookies+policy(556626) · UGILA(571628) · leonelmail(579572) · Kawgrim(584866) · Nimlos(590659) · Elandre01(594387) · exorsten(613842) · hannahbelle144(614568) · ideaph(627854) · Urkki69(628260).
 
 제사넷 접속 화면 음악(`snd/bbm.mp3`)은 J. S. 바흐의 인벤션 8번(BWV 779, 저작권 만료) 1~12마디입니다. 악보는 Mutopia Project 의 공개 악보(Bach-Gesellschaft 판, CC0 — 퍼블릭 도메인)를 썼고, 소리는 다른 사람의 녹음이 아니라 직접 합성했습니다.
 

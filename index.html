@@ -326,7 +326,8 @@
   .gom .glogo b { margin-left: 2px; color: #9be15d; }
   .gom .gtt { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #aaa; }
   .gom .gscr { flex: 1; min-height: 110px; margin: 0 4px; background: #000; overflow: hidden; }
-  .gom canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .gom canvas, .gom video { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .gom canvas[hidden], .gom video[hidden] { display: none; }
   .gom .gseek { flex: none; padding: 4px 8px 0; }
   .gom .gseek input { width: 100%; accent-color: #ffb300; }
   .gom .gctl { flex: none; display: flex; align-items: center; gap: 4px; padding: 4px 8px 6px; }
@@ -1106,6 +1107,10 @@ body.suson #balloon { right: 270px; }
   .w .diary .dgar { margin: 0; padding: 8px 10px; white-space: pre-wrap; word-break: break-all; font: 13px/1.7 inherit; color: #8a8478; background: repeating-linear-gradient(0deg, #f4f1e6 0 2px, #ece8da 2px 3px); border: 1px dashed #c9c2ad; filter: blur(.3px); user-select: none; }
   .w .diary .dbm { margin: 8px 0 0; color: #555; font-size: 12px; text-align: center; }
   .w .diary .dbb { margin: 8px 0 0; text-align: center; }
+  .w .diary .dfilm { margin: 6px 0 0; }
+  .w .rcout .vatt { margin: 10px 0 4px; padding: 6px; background: #f3f5f9; border: 1px solid #c4cede; }
+  .w .rcout .vatt b { display: block; margin: 0 0 4px; font-size: 12px; color: #1a3f8c; }
+  .w .rcout .vatt video { display: block; width: 100%; max-height: 240px; background: #000; }
 
 </style>
 </head>
@@ -2424,6 +2429,7 @@ JESA-TV (476MHz). 놈들 방송국.
     f13() { explorer('cf13', 'folder 13', '📁', [
       { g: '🎞️', n: '행렬_촬영_2422_0412.avi', s: '0:26', a: () => ACT.player('video') },
       { g: '🎞️', n: '강강술래_2422_0413.avi', s: '0:10', a: () => ACT.player('circle') },
+      ...films().map(filmRow),
       { g: '📝', n: '가방.txt', s: '1KB', a: () => notepad('bag', '가방.txt', BAG, { ro: true }) }
     ], '', { path: 'C:\\수사자료\\folder 13', w: 420, h: 280, up: ACT.inv }); },
     imp() { explorer('imp', 'important', '📁', [
@@ -2465,7 +2471,7 @@ JESA-TV (476MHz). 놈들 방송국.
           const i = $('.fq', w), res = $('.fres', w);
           const run = () => {
             const q = i.value.trim().toLowerCase(); if (!q) return;
-            const hit = FILES.filter(f => (f.n + ' ' + (f.x ? f.x() : '')).toLowerCase().includes(q));
+            const hit = FILES.concat(films().map(([k, f]) => ({ n: f.n, p: 'C:\\수사자료\\folder 13', g: '🎞️', a: () => ACT.player(k), x: () => f.x }))).filter(f => (f.n + ' ' + (f.x ? f.x() : '')).toLowerCase().includes(q));
             res.innerHTML = hit.length ? `<table><thead><tr><th>이름</th><th>폴더</th></tr></thead><tbody>${hit.map((f, k) => `<tr class="r" data-k="${k}"><td>${f.g} ${esc(f.n)}</td><td>${esc(f.p)}</td></tr>`).join('')}</tbody></table>`
               : `<div class="msg">‘${esc(q)}’ 와(과) 일치하는 파일이 없습니다.<br><br>jesa-net 에서 찾아보려면 왼쪽 아래 단추를 누르십시오.</div>`;
             res.querySelectorAll('tr.r').forEach(tr => { const f = hit[+tr.dataset.k]; tr.ondblclick = f.a; tr.onclick = e => { if (narrow() || e.detail === 0) f.a(); }; });
@@ -2518,10 +2524,16 @@ JESA-TV (476MHz). 놈들 방송국.
     $('.xbc', d).onclick = close; d.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
     setTimeout(() => { const f = d.querySelector('.xbi'); if (f) f.focus(); }, 50);
   }
+  /* 돌고 있는 영상 멈추기: 곰플레이어 · 되살리기 창 · 제사넷 (TV 는 대기 모드 동안 스스로 멈춤) */
+  function quietVid() {
+    if (wins.wmp && wins.wmp.pause) wins.wmp.pause();
+    document.querySelectorAll('#desk .rcout video').forEach(v => v.pause());
+    try { const f = portal(), d = f && f.contentDocument; d && d.querySelectorAll('video').forEach(v => { if (!(v.muted && v.loop)) v.pause(); }); } catch (e) {}
+  }
   /* 대기 모드 (P4.9): 저장하고 시계 · 연료를 멈춤. 화면을 누르면 그 자리에서 다시. CD 는 드라이브에 그대로 */
   function standby() {
     if (S.over || $('#standby')) return;
-    S.standby = true; saveGame(); hush(); noiseVol(.02);
+    S.standby = true; saveGame(); hush(); noiseVol(.02); quietVid();
     const b = document.createElement('div'); b.id = 'standby'; b.innerHTML = '<span class="sbl"></span><small>대기 모드 — 누르면 다시 켜집니다</small>'; document.body.appendChild(b);
     const wake = () => { removeEventListener('keydown', wake); b.remove(); S.standby = false; gLast = 0; noiseVol(NOISE0); saveGame(); play('switch', .7); };
     setTimeout(() => { b.onclick = wake; addEventListener('keydown', wake); }, 600);
@@ -2715,14 +2727,22 @@ JESA-TV (476MHz). 놈들 방송국.
     }
   }
   const PLAYLIST = [['video', '행렬_촬영_2422_0412.avi'], ['circle', '강강술래_2422_0413.avi'], ['bach', '바흐_인벤션_8번.mp3']];
-  const plist = () => [...PLAYLIST, ...S.recs.map(r => ['rec:' + r.id, '📼 ' + r.name])];
+  /* 진짜로 찍힌 영상 파일 (v/*.mp4). when() 이 참일 때 folder 13 · 재생 목록 · 파일 검색에 나타남.
+     상 가까이 = 일기 2422-09-05 에 적힌 그 영상 · 흰고무신_취재 = 폐허일보 기자 때 흰고무신이 보낸 것. 둘 다 일기 뒷부분을 되살린 뒤(S.diaryFull) */
+  const FILMS = {
+    apple: { src: 'v/apple.mp4', n: '상_가까이_2422_0905.avi', dur: 11.375, when: () => !!S.diaryFull, x: '상 가까이 제사상 사과 오징어 탈 비 2422-09-05' },
+    shoes: { src: 'v/shoes.mp4', n: '흰고무신_취재.avi', dur: 9.416, when: () => !!S.diaryFull, x: '흰고무신 취재 골목 비 폐허일보' }
+  };
+  const films = () => Object.entries(FILMS).filter(([, f]) => f.when());
+  const filmRow = ([k, f]) => ({ g: '🎞️', n: f.n, s: `0:${String(Math.floor(f.dur)).padStart(2, '0')}`, a: () => ACT.player(k) });
+  const plist = () => [...PLAYLIST, ...films().map(([k, f]) => [k, f.n]), ...S.recs.map(r => ['rec:' + r.id, '📼 ' + r.name])];
   const fmt = s => `${String(s / 60 | 0).padStart(2, '0')}:${String(s % 60 | 0).padStart(2, '0')}`;
   function player() {
     return win('wmp', { t: '곰플레이어', ico: '▶️', cls: 'gomw', w: 540, h: 540, menu: ['파일(F)', '재생(P)', '화면(V)', '소리(S)', '자막(T)', '환경 설정(O)'],
-      body: `<div class="gom"><div class="gtop"><span class="glogo">GOM<b>PLAYER</b></span><span class="gtt">재생 목록이 비어 있습니다</span></div><div class="gscr"><canvas width="480" height="270"></canvas></div><div class="gseek"><input type="range" class="wseek" min="0" max="1000" value="0" aria-label="재생 위치"></div><div class="gctl"><button class="wprev" aria-label="처음으로">⏮</button><button class="wfb" aria-label="한 칸 뒤로" title="한 칸 뒤로">◁</button><button class="wp" aria-label="재생">▶</button><button class="wff" aria-label="한 칸 앞으로" title="한 칸 앞으로">▷</button><button class="ws" aria-label="정지">■</button><button class="wnext" aria-label="끝으로">⏭</button><span class="gtime">00:00 / 00:00</span><span class="gsp"></span><button class="wmute" aria-label="음소거">${muted ? '🔇' : '🔊'}</button><input type="range" class="wvol" min="0" max="100" value="${Math.round(MV * 100)}" aria-label="볼륨"></div><div class="glist"></div></div>`,
+      body: `<div class="gom"><div class="gtop"><span class="glogo">GOM<b>PLAYER</b></span><span class="gtt">재생 목록이 비어 있습니다</span></div><div class="gscr"><canvas width="480" height="270"></canvas><video playsinline preload="auto" hidden></video></div><div class="gseek"><input type="range" class="wseek" min="0" max="1000" value="0" aria-label="재생 위치"></div><div class="gctl"><button class="wprev" aria-label="처음으로">⏮</button><button class="wfb" aria-label="한 칸 뒤로" title="한 칸 뒤로">◁</button><button class="wp" aria-label="재생">▶</button><button class="wff" aria-label="한 칸 앞으로" title="한 칸 앞으로">▷</button><button class="ws" aria-label="정지">■</button><button class="wnext" aria-label="끝으로">⏭</button><span class="gtime">00:00 / 00:00</span><span class="gsp"></span><button class="wmute" aria-label="음소거">${muted ? '🔇' : '🔊'}</button><input type="range" class="wvol" min="0" max="100" value="${Math.round(MV * 100)}" aria-label="볼륨"></div><div class="glist"></div></div>`,
       onclose: () => { if (wins.wmp && wins.wmp.stop) wins.wmp.stop(); },
       init: w => {
-        const cv = $('canvas', w), cx = cv.getContext('2d'), st = $('.gtt', w), seek = $('.wseek', w), pb = $('.wp', w), tm = $('.gtime', w);
+        const cv = $('canvas', w), fv = $('.gscr video', w), cx = cv.getContext('2d'), st = $('.gtt', w), seek = $('.wseek', w), pb = $('.wp', w), tm = $('.gtime', w);
         let m = null, mk = '', t = 0, playing = false, last = 0, nx = 0, ni = 0, lvl = 0, hiss = null, lookT = 0;
         const hissOn = () => { const c = ac(), o = bus('media'); if (!c || !o || hiss) return; hiss = 'wait'; buf('noise').then(b => { if (!b || hiss !== 'wait') { if (hiss === 'wait') hiss = null; return; } const s = c.createBufferSource(), g = c.createGain(), hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2500; s.buffer = b; loopIt(s, 'noise'); g.gain.value = .2; s.connect(hp); hp.connect(g); g.connect(o); s.start(); hiss = s; }); };
         const hissOff = () => { if (hiss && hiss !== 'wait') try { hiss.stop(); } catch (e) {} hiss = null; };
@@ -2734,31 +2754,38 @@ JESA-TV (476MHz). 놈들 방송국.
         /* 녹화본: 채널 + 방송 시각으로 그 장면을 다시 그림. 멈추면(❚❚) 또렷해지고, 화면에 잡힌 게 있으면 알아낸 것에 적힘 */
         const recMedia = k => {
           const r = S.recs.find(x => 'rec:' + x.id === k); if (!r) return null;
-          let rt = 0; const at = x => sched(r.ch, r.a + x);
+          let rt = 0; const at = x => sched(r.ch, r.a + x, !r.e);
           return { name: r.name, dur: r.b - r.a, rec: r, hiss: true,
-            draw: (x, paused) => drawCh(cx, r.ch, r.a + x, cv.width, cv.height, { mode: paused ? 'pause' : 'play', label: 'SP ' + fmt(x) }),
+            draw: (x, paused) => drawCh(cx, r.ch, r.a + x, cv.width, cv.height, { mode: paused ? 'pause' : 'play', label: 'SP ' + fmt(x), old: !r.e }),
             tick: x => { advance(at(rt), at(x), { say: !w.classList.contains('off'), clue: true, fx: true }); rt = x; },
             sync: x => { rt = x; } };
         };
-        const look = () => { clearTimeout(lookT); lookT = setTimeout(() => { if (!m || !m.rec || playing || !wins.wmp || S.over) return; const fresh = spot(sched(m.rec.ch, m.rec.a + t), true).filter(k => CLUES[k] && !S.found.includes(k)); if (fresh.length) found(fresh); }, 450); };
+        /* 영상 파일: 그림 · 소리 모두 <video> 가 맡고, 시계(t)도 영상 것을 따라감 */
+        const filmMedia = k => {
+          const f = FILMS[k]; if (!f || !f.when()) return null;
+          return { name: f.n, dur: f.dur, film: f.src, draw: () => {}, tick: () => {}, sync: x => { try { fv.currentTime = Math.max(0, Math.min(f.dur - .04, x)); } catch (e) {} } };
+        };
+        const filmShow = () => { const on = !!(m && m.film); fv.hidden = !on; cv.hidden = on; if (!on) { fv.pause(); return; } if (fv.getAttribute('src') !== m.film) { fv.src = m.film; fv.load(); } fv.volume = muted ? 0 : Math.min(1, MV * chV('media')); };
+        const look = () => { clearTimeout(lookT); lookT = setTimeout(() => { if (!m || !m.rec || playing || !wins.wmp || S.over) return; const fresh = spot(sched(m.rec.ch, m.rec.a + t, !m.rec.e), true).filter(k => CLUES[k] && !S.found.includes(k)); if (fresh.length) found(fresh); }, 450); };
         const draw = () => m ? m.draw(t, !playing) : drawIdle(cx, cv.width, cv.height);
         const showTime = () => { tm.textContent = m ? `${fmt(t)} / ${fmt(m.dur)}` : '00:00 / 00:00'; };
         const frame = now => {
           if (!playing) return;
-          t += Math.min(.1, (now - last) / 1000); last = now;
+          if (m.film && S.over) return w.stop();
+          if (m.film) { if (fv.ended) t = m.dur; else if (!fv.paused && !fv.seeking) t = Math.min(m.dur - .01, fv.currentTime); } else t += Math.min(.1, (now - last) / 1000); last = now;
           if (t >= m.dur) { t = m.dur; playing = false; pb.textContent = '▶'; st.textContent = '재생 완료: ' + m.name; hissOff(); }
           else m.tick(t);
           draw(); seek.value = t / m.dur * 1000; showTime();
           if (playing) requestAnimationFrame(frame);
         };
-        const start = () => { if (!m) return; if (t >= m.dur) { t = 0; m.sync(0); } playing = true; last = performance.now(); pb.textContent = '❚❚'; st.textContent = '재생 중: ' + m.name; if (m.hiss) hissOn(); requestAnimationFrame(frame); };
-        const pause = () => { playing = false; pb.textContent = '▶'; hissOff(); hush(); if (m) st.textContent = '일시 중지: ' + m.name; draw(); look(); };
-        w.playing = () => playing && !!m;
-        w.stop = () => { playing = false; hissOff(); hush(); t = 0; if (m) m.sync(0); pb.textContent = '▶'; seek.value = 0; st.textContent = '정지'; draw(); showTime(); };
+        const start = () => { if (!m) return; if (t >= m.dur) { t = 0; m.sync(0); } playing = true; last = performance.now(); pb.textContent = '❚❚'; st.textContent = '재생 중: ' + m.name; if (m.hiss) hissOn(); if (m.film) playFilm(fv); requestAnimationFrame(frame); };
+        const pause = () => { playing = false; pb.textContent = '▶'; hissOff(); hush(); fv.pause(); if (m) st.textContent = '일시 중지: ' + m.name; draw(); look(); };
+        w.playing = () => playing && !!m; w.pause = () => { if (playing) pause(); };
+        w.stop = () => { playing = false; hissOff(); hush(); fv.pause(); t = 0; if (m) m.sync(0); pb.textContent = '▶'; seek.value = 0; st.textContent = '정지'; draw(); showTime(); };
         const mark = () => w.querySelectorAll('.glist div').forEach(d => d.classList.toggle('on', d.dataset.m === mk));
-        w.load = k => { const mm = MEDIA[k] || recMedia(k); if (!mm) return; hissOff(); hush(); m = mm; mk = k; t = 0; m.sync(0); mark(); start(); };
+        w.load = k => { const mm = MEDIA[k] || filmMedia(k) || recMedia(k); if (!mm) return; hissOff(); hush(); fv.pause(); m = mm; mk = k; t = 0; filmShow(); m.sync(0); mark(); start(); };
         w.relist = () => { const g = $('.glist', w); g.innerHTML = plist().map(([k, n]) => `<div data-m="${k}">▸ ${esc(n)}</div>`).join(''); g.querySelectorAll('div').forEach(d => d.onclick = () => w.load(d.dataset.m)); mark(); };
-        const step = d => { if (!m) return; if (playing) { playing = false; pb.textContent = '▶'; hissOff(); hush(); } t = Math.max(0, Math.min(m.dur - .01, t + d)); m.sync(t); st.textContent = '일시 중지: ' + m.name; draw(); seek.value = t / m.dur * 1000; showTime(); look(); };
+        const step = d => { if (!m) return; if (playing) { playing = false; pb.textContent = '▶'; hissOff(); hush(); fv.pause(); } t = Math.max(0, Math.min(m.dur - .01, t + d)); m.sync(t); st.textContent = '일시 중지: ' + m.name; draw(); seek.value = t / m.dur * 1000; showTime(); look(); };
         $('.wfb', w).onclick = () => step(-.1); $('.wff', w).onclick = () => step(.1);
         pb.onclick = () => playing ? pause() : start();
         $('.ws', w).onclick = w.stop;
@@ -2880,7 +2907,29 @@ JESA-TV (476MHz). 놈들 방송국.
     if (t > 2.6) { const b = 1 + Math.max(0, .3 - (t - 2.6)); c.save(); c.translate(200, 110); c.scale(b, b); tx(c, '올립시다!', 0, 0, 38, '#ffe14a', { st: '#7a2a0a', sw: 8 }); c.restore(); }
     if (t > 8.5) cap(c, '조상님 말씀 실천 캠페인 · 제사넷', 292, 'tag', 13);
   }
-  /* 5번 · 전쟁 전 방송국: 마지막 화면 그대로 멈춤 */
+  /* 방송 속 진짜 영상 (v/*.mp4): <video> 를 방송 시각 t 에 맞춰 돌리면서 한 칸씩 화면(canvas)에 옮겨 그림.
+     TV(생방송)와 곰플레이어(녹화본)는 저마다 다른 영상 요소를 씀. 그리기를 멈추면(창 닫기 · 최소화 · 채널 돌리기) 0.4초 안에 소리도 멈춤 */
+  const FILMV = {}; let filmTm = 0;
+  function playFilm(v) {
+    const p = v.play(); if (!p || !p.catch) return;
+    p.catch(e => { if (!e || e.name !== 'NotAllowedError' || v.muted) return; v.muted = true; v.play().catch(() => {});              // 소리 있는 자동 재생이 막힌 브라우저: 우선 소리 없이 → 다음에 화면을 누르면 소리
+      document.addEventListener('pointerdown', () => { v.muted = false; }, { once: true, capture: true }); });
+  }
+  function filmFrame(c, src, t, o) {
+    const live = (o.mode || 'live') === 'live', id = (live ? 'tv:' : 'gom:') + src; let v = FILMV[id];
+    if (!v) { v = FILMV[id] = document.createElement('video'); v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.src = src; }
+    v.__at = performance.now(); v.volume = muted ? 0 : Math.min(1, MV * chV('media'));
+    const end = (v.duration || 1e9) - .05, to = Math.min(t, end);
+    if (o.mode === 'pause') { if (!v.paused) v.pause(); if (!v.seeking && Math.abs(v.currentTime - to) > .04) v.currentTime = to; }
+    else {
+      if (!v.seeking && Math.abs(v.currentTime - to) > .45) v.currentTime = to;
+      if (v.paused && !v.__go && t < end - .1) { v.__go = 1; playFilm(v); setTimeout(() => { v.__go = 0; }, 500); }
+    }
+    fbox(c, 0, 0, 400, 300, '#000'); if (v.readyState >= 2) c.drawImage(v, 0, 0, 400, 300);
+    if (!filmTm) filmTm = setInterval(() => { let n = 0; Object.values(FILMV).forEach(x => { if (x.paused) return; if (performance.now() - x.__at > 400) x.pause(); else n++; }); if (!n) { clearInterval(filmTm); filmTm = 0; } }, 200);
+  }
+  const film = src => (c, t, cur, o) => filmFrame(c, src, t, o || {});
+  /* 5번 · 전쟁 전 방송국: 마지막 1분이 한 번 나오고, 그 끝 화면 그대로 멈춤. 되풀이 */
   const drawDead = c => bars(c, '2420. 06. 30   정규 방송을 모두 마칩니다', '그동안 시청해 주셔서 감사합니다');
   /* 7번 · 배급 안내 (20초) */
   const RATION = [['○○동 구호소', '통조림 1개'], ['효자2동 시계탑 앞', '마감'], ['탑골공원 앞', '배급 없음'], ['본당 제사처', '진짜 음식*']];
@@ -3026,26 +3075,33 @@ JESA-TV (476MHz). 놈들 방송국.
       [19, 'say', '와, 이게 다 진짜 음식이에요?', 1.4, 1.1], [23, 'say', '네! 눈으로만 먹어요.', 1.1, 1], [26.5, 'say', '배고파요.', 1.9, .8], [33.5, 'say', '그럼 제가 한번.', 1.4, 1], [35.2, 'fx', fxTtak], [36.5, 'say', '아주, 쫄깃하네요.', 1.3, .8],
       [38.2, 'say', '컷! 컷! 그거 먹는 거 아니라고!', .6, 1.3], [38.6, 'clue', 'bite'], [40, 'fx', fxBars(3.8)], [44.5, 'say', '자! 진짜 음식은 역시 사과죠!', 1.4, 1.1], [49, 'say', '그런데 아버님은 어디 가셨어요?', 1.4, 1.1],
       [52, 'say', '세 번째 제사 뒤에 올라가셨어요.', 1.1, .95], [55.5, 'say', '어머, 축하드려요!', 1.5, 1.1], [55.6, 'fx', fxClap], [59, 'say', '여러분도 통조림 들고, 오늘 밤, 제사처로 오세요!', 1.4, 1.1], [66.2, 'fx', fxJingle]] },
+    comm: { nm: '공익광고_차림위원회', lab: '공익광고', dur: 15.4, draw: film('v/comm.mp4'), ev: [] },
+    keycap: { nm: '광고_키캡키링', lab: '광고', dur: 17, draw: film('v/keycap.mp4'), ev: [] },
+    lastmin: { nm: '마지막방송', lab: '신호 약함', dur: 15.9, draw: film('v/lastmin.mp4'), ev: [] },
+    relief: { nm: '6시내제사_구호소', lab: '6시 내 제사', dur: 30, draw: film('v/relief.mp4'), ev: [] },
     puppet: { nm: '인형극7화', lab: '인형극', dur: 32, draw: drawPuppet, ev: [...SONG.map((n, i) => [4.5 + i * .45, 'fx', nt(n)]), ...SONG.slice(0, 10).map((n, i) => [27 + i * .45, 'fx', nt(n)]),
       [14, 'say', '허허, 어린이 여러분. 배고프지요?', .6, .9], [16.6, 'say', '눈을 감고 상을 떠올려요.', .6, .9], [19.6, 'say', '그럼 배가 불러요. 허허허.', .6, .85], [21, 'clue', 'puppet']] },
   };
-  /* 편성: 채널마다 제 방송 (생중계는 없음). 9번은 〈6시 내 제사〉 재방송을 하루 종일 되풀이 */
+  /* 편성: 채널마다 제 방송 (생중계는 없음). 9번은 〈6시 내 제사〉 재방송(효자2동 편 → 구호소 편)을 하루 종일 되풀이.
+     old = 영상이 들어오기 전에 만든 녹화본(S.recs 에 e 없음): 그때 편성 그대로 보여 줌 */
   const TVCH = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
   const CHSIG = { 3: .95, 5: .55, 7: .9, 9: .84, 11: 1, 13: .76 };
-  function sched(ch, s) {
+  function sched(ch, s, old) {
     const m = (p, x) => ({ p, t: x % PROG[p].dur });
+    const seq = L => { let x = s % L.reduce((a, [, d]) => a + d, 0); for (const [p, d] of L) { if (x < d) return { p, t: PROG[p].dur > 1 ? x : 0 }; x -= d; } return { p: L[0][0], t: 0 }; };
+    const L = ps => ps.map(p => [p, PROG[p].dur]);
     switch (ch) {
-      case 3: return m('psa', s);
-      case 5: return { p: 'dead', t: 0 };
+      case 3: return old ? m('psa', s) : seq(L(['psa', 'comm', 'keycap']));
+      case 5: return old ? { p: 'dead', t: 0 } : seq([['lastmin', PROG.lastmin.dur], ['dead', 20]]);
       case 7: return m('ration', s);
-      case 9: return Object.assign(m('show6', s), { re: true });
+      case 9: return Object.assign(old ? m('show6', s) : seq(L(['show6', 'relief'])), { re: true });
       case 13: return m('puppet', s);
     }
     return { p: 'static', t: s };
   }
   function bugMark(c, ch, cur) {
     c.save(); c.globalAlpha = .75; tx(c, 'JESA-TV', 388, 22, 12, '#fff', { a: 'right', st: 'rgba(0,0,0,.5)', sw: 3 }); tx(c, String(ch), 388, 36, 10, '#ffe14a', { a: 'right' }); c.restore();
-    if (cur.re) { fbox(c, 12, 10, 50, 20, 'rgba(0,0,0,.6)', 3); tx(c, '재방송', 37, 25, 11, '#fff'); }
+    if (cur.re) { const x = cur.p === 'relief' ? 338 : 12, y = cur.p === 'relief' ? 42 : 10; fbox(c, x, y, 50, 20, 'rgba(0,0,0,.6)', 3); tx(c, '재방송', x + 25, y + 15, 11, '#fff'); }
   }
   /* 아날로그 티: 약한 신호는 고스트 + 눈발, 가끔 화면이 찢어짐. 녹화본은 ▶ PLAY / ❚❚ PAUSE 표시 */
   function tvFx(c, W, H, o, sig) {
@@ -3063,12 +3119,12 @@ JESA-TV (476MHz). 놈들 방송국.
   }
   /* 한 채널의 s초 장면을 4:3 으로 그림 (TV · 곰플레이어 둘 다) */
   function drawCh(cx, ch, s, W, H, o = {}) {
-    const cur = sched(ch, s), k = Math.min(W / 400, H / 300);
+    const cur = sched(ch, s, o.old), k = Math.min(W / 400, H / 300);
     cx.save(); cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H);
     cx.translate((W - 400 * k) / 2, (H - 300 * k) / 2); cx.scale(k, k);
     cx.beginPath(); cx.rect(0, 0, 400, 300); cx.clip(); cx.textBaseline = 'alphabetic';
     PROG[cur.p].draw(cx, cur.t, cur, o);
-    if (cur.p !== 'static' && cur.p !== 'dead') bugMark(cx, ch, cur);
+    if (!['static', 'dead', 'lastmin'].includes(cur.p)) bugMark(cx, ch, cur);
     cx.restore();
     tvFx(cx, W, H, o, cur.p === 'static' ? 1 : CHSIG[ch] || 1);
     return cur;
@@ -3083,7 +3139,8 @@ JESA-TV (476MHz). 놈들 방송국.
     });
   }
   function advance(prev, cur, f) {
-    if (!prev || prev.p !== cur.p) return;
+    if (!prev) return;
+    if (prev.p !== cur.p) { if (cur.t < .6 && PROG[prev.p].dur - prev.t < .6) { fireEv(prev.p, prev.t, 1e9, f); fireEv(cur.p, -1, cur.t, f); } return; }   // 앞 방송이 끝나고 다음 방송으로 넘어감
     if (cur.t >= prev.t && cur.t - prev.t < 1.5) fireEv(cur.p, prev.t, cur.t, f);
     else if (cur.t < prev.t && prev.t - cur.t > PROG[cur.p].dur * .5) { fireEv(cur.p, prev.t, 1e9, f); fireEv(cur.p, -1, cur.t, f); }   // 한 바퀴 돌아 처음으로
   }
@@ -3101,7 +3158,7 @@ JESA-TV (476MHz). 놈들 방송국.
   }
   function snap(cur) {
     if (S.over) return;
-    if (cur.p === 'static' || cur.p === 'dead') return balloon('📸 캡처', '지지직… 아무것도 안 잡힌다.', null, 5000);
+    if (['static', 'dead'].includes(cur.p)) return balloon('📸 캡처', '지지직… 아무것도 안 잡힌다.', null, 5000);
     const ks = spot(cur, false);
     if (ks.includes('blur')) return balloon('📸 캡처', '자막이 번져서 하나도 못 읽겠다. ● 녹화한 다음 곰플레이어에서 ❚❚ 멈춰 보자.', null, 9000);
     const fresh = ks.filter(k => CLUES[k] && !S.found.includes(k));
@@ -3111,7 +3168,7 @@ JESA-TV (476MHz). 놈들 방송국.
   function saveRec(r, b) {
     const d = b - r.a; if (d < 2) return balloon('📼 녹화', '너무 짧아서 저장하지 않았습니다.', null, 4000);
     const id = S.recs.length + 1, name = `${PROG[sched(r.ch, r.a).p].nm}_녹화${id}.avi`;
-    S.recs.push({ id, ch: r.ch, a: r.a, b, name });
+    S.recs.push({ id, ch: r.ch, a: r.a, b, name, e: 2 });          // e: 편성이 바뀐 차례 (sched 의 old)
     if (id === 1) addIcon(['recs', '📹', '녹화한 방송'], true);
     refreshNotes(); if (wins.recs) { wins.recs.close(); ACT.recs(); } if (wins.wmp && wins.wmp.relist) wins.wmp.relist();
     balloon('📼 녹화했습니다', `${name} (${fmt(d)}) — 누르면 곰플레이어에서 봅니다. ❚❚ 멈추면 또렷하게 보입니다.`, () => ACT.player('rec:' + id), 10000);
@@ -3141,7 +3198,7 @@ JESA-TV (476MHz). 놈들 방송국.
         const frame = () => {
           if (!alive) return;
           if (wins.tv !== w || S.over) return w.off();
-          const s = bnow(), cur = sched(tvc, s), min = w.classList.contains('min'), tuning = performance.now() - tune < 260;
+          const s = bnow(), cur = sched(tvc, s), min = w.classList.contains('min') || !!S.standby, tuning = performance.now() - tune < 260;
           if (!min) { drawCh(cx, tvc, s, cv.width, cv.height, { mode: 'live' }); if (tuning) snow(cx, 0, 0, cv.width, cv.height, .9); }
           advance(prev, cur, { say: !min && !w.classList.contains('off'), clue: !min, fx: !min });
           prev = cur;
@@ -3157,10 +3214,13 @@ JESA-TV (476MHz). 놈들 방송국.
   const GUIDE = `JESA-TV 476MHz · 2427년 9월 16일 편성표
 ─────────────────────────────
  3   공익광고 「통조림은 먹지 말고 올립시다」 (하루 종일)
+       ─ 「배부른 세상, 제사상 차림위원회」
+       ─ 광고 「제사상 키캡 키링」
  5   (옛 방송국 · 2420년 6월 30일에 멈춤)
  7   배급 안내 (하루 종일 · 배급이 없어도 안내합니다)
  9   현장 르포 〈6시 내 제사〉 (재방송 · 하루 종일)
        ─ 효자2동 행복한 신도 가정을 찾아서
+       ─ 구호소 편
 11   비상 방송 (비상시에만)
 13   어린이 인형극 〈조상님과 차례 지내요〉
        7화 「배급 줄에서 기다려요」
@@ -3776,6 +3836,7 @@ Y —·——    Z ——··
   function devOn() {
     const on = []; if (wins.tv) on.push('tv'); if (wins.radio) on.push('radio');
     let vid = !!(wins.wmp && wins.wmp.playing && wins.wmp.playing());
+    if (!vid) vid = [...document.querySelectorAll('#desk .rcout video')].some(v => !v.paused && !v.ended);
     if (!vid) try { const f = portal(), d = f && f.contentDocument; vid = !!(d && [...d.querySelectorAll('video')].some(v => !v.paused && !v.ended && !(v.muted && v.loop))); } catch (e) {}
     if (vid) on.push('video'); return on;
   }
@@ -4448,14 +4509,16 @@ Y —·——    Z ——··
     return `<div class="dbad"><p class="dbh">── 여기서부터 파일 손상 ──</p><pre class="dgar" aria-hidden="true">${esc(g)}</pre>
       <p class="dbm">일기.txt 의 뒷부분 ${rest.length}개 항목이 손상되어 읽을 수 없습니다.</p>${S.recov ? '<p class="dbb"><button class="xbtn drec">♻️ 되살리기로 복구(R)</button></p>' : ''}</div>`;
   }
+  const DFILM = { '2422-09-05': 'apple' };                       // 그날 찍은 영상 (folder 13)
   function diaryWin() {
     if (wins.diary) { focus(wins.diary); wins.diary.classList.remove('min'); return; }
-    const body = diaryRows().map(([d, wx, t]) => `<section><h4>${d} <small>${esc(wx)}</small></h4><p>${esc(t).replace(/\{([^|}]+)\|([^}]+)\}/g, (m, a, k) => `<mark class="dk${S.found.includes(k) ? ' pin' : ''}" data-k="${k}" tabindex="0">${a}</mark>`).replace(/\n/g, '<br>')}</p></section>`).join('');
+    const body = diaryRows().map(([d, wx, t]) => `<section><h4>${d} <small>${esc(wx)}</small></h4><p>${esc(t).replace(/\{([^|}]+)\|([^}]+)\}/g, (m, a, k) => `<mark class="dk${S.found.includes(k) ? ' pin' : ''}" data-k="${k}" tabindex="0">${a}</mark>`).replace(/\n/g, '<br>')}</p>${DFILM[d] ? `<p class="dfilm"><button class="xbtn" data-film="${DFILM[d]}">▶ ${esc(FILMS[DFILM[d]].n)}</button></p>` : ''}</section>`).join('');
     win('diary', { t: '일기.txt - 메모장', ico: '📝', w: Math.min(600, innerWidth - 10), h: Math.min(560, innerHeight - 40), menu: ['파일(F)', '편집(E)', '서식(O)', '보기(V)', '도움말(H)'],
       body: `<div class="diary">${body}${S.diaryFull ? '<p class="dend">— 일기 끝 —</p>' : diaryBad()}</div>`,
       init: w => {
         const pinK = el => { if (el.classList.contains('pin')) return; el.classList.add('pin'); const k = el.dataset.k; w.querySelectorAll(`.dk[data-k="${k}"]`).forEach(x => x.classList.add('pin')); if (!S.found.includes(k)) clue(k); else play('pin', .7); };
         w.querySelectorAll('.dk').forEach(el => { el.onclick = () => pinK(el); el.onkeydown = e => { if (e.key === 'Enter') pinK(el); }; });
+        w.querySelectorAll('[data-film]').forEach(x => x.onclick = () => ACT.player(x.dataset.film));
         const rb = $('.drec', w); if (rb) rb.onclick = () => ACT.recov('C:\\내 문서\\일기.txt');
         if ('IntersectionObserver' in window) {                    // 읽다가 낱말(빨간 비행기 · 부모님)이 화면에 1.4초 넘게 머물면 보드에 붙음
           const tm = new Map(), io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) tm.set(e.target, setTimeout(() => wins.diary && pinK(e.target), 1400)); else clearTimeout(tm.get(e.target)); }), { root: $('.body', w), threshold: 1 });
@@ -4465,7 +4528,8 @@ Y —·——    Z ——··
   }
   ACT.diary = diaryWin;
   function diaryRestored() {                                    // 되살리기로 뒷부분을 엶: 일기 창 · 부모님 쪽지(마지막 쪽지)가 새로 그려짐
-    if (S.diaryFull) return; S.diaryFull = true; S.last = Date.now(); saveGame();
+    if (S.diaryFull) return; S.diaryFull = true; S.last = Date.now(); saveGame(); if (wins.wmp && wins.wmp.relist) wins.wmp.relist();
+    setTimeout(() => { if (!S.over && S.diaryFull) balloon('🎞️ folder 13', '일기를 되살리니 13번 폴더에 안 보이던 영상 두 개가 나타났다.', () => ACT.f13(), 12000); }, 14000);
     toPortal({ jesa: 'xclue', key: 'diary2' });                 // 흰고무신: “일기, 살렸어요?” (제사처인 뒤 일기 확인)
     const redo = (k, fn) => { const o = wins[k]; if (!o) return; const L = o.style.left, T = o.style.top; o.close(); fn(); if (wins[k]) { wins[k].style.left = L; wins[k].style.top = T; } };
     redo('diary', diaryWin); redo('pnotes', ACT.pnotes);
@@ -4622,6 +4686,7 @@ Y —·——    Z ——··
             log.textContent += '\n\n복구 완료.'; play('alarm', .4);
             outB.hidden = false; outB.innerHTML = (/삭제 사유/.test(String(data.html || '')) ? '' : `<p class="rch2">♻ 되살린 글 · 삭제 사유: ${esc(data.why || '-')}</p>`) + String(data.html || ''); outB.scrollTop = 0; rcFit(w);
             outB.querySelectorAll('img').forEach(im => im.classList.add('unblur'));
+            outB.querySelectorAll('video').forEach(v => { v.volume = muted ? 0 : Math.min(1, MV * chV('media')); });
             outB.querySelectorAll('[data-open]').forEach(a => a.onclick = () => toPortal({ jesa: 'openkey', key: a.dataset.open }));
             S.rstN = (S.rstN || 0) + 1; S.last = Date.now(); const ck = OPEN_CLUE['r_' + k]; if (ck) setTimeout(() => clue(ck), 1200); saveGame();
           }, 120);
