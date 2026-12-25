@@ -2367,7 +2367,8 @@ JESA-TV (476MHz). 놈들 방송국.
     ], sidePane('파일 및 폴더 작업', '▸ 새 폴더 만들기<br>▸ 이 폴더를 웹에 게시<br>▸ 이 폴더 공유') + sidePane('자세히', '내 문서<br>시스템 폴더'), { path: 'C:\\내 문서', up: ACT.cdrive }); },
     pics() { explorer('pics', '내 사진', '🏞️', [
       { g: '🖼️', n: '가족_단체사진.jpg', s: '2420-09-21', a: viewer('가족_단체사진.jpg', '종전 무렵 사진관에서 찍은 오빠네 가족. 할머니 무릎 위 아기가 오빠다. 여덟 명 중 마지막까지 남았던 사람이 오빠였다.', 'family') },
-      { g: '🖼️', n: '아버지와 나.jpg', s: '액자 유리 깨짐', a: viewer('아버지와 나.jpg', '아기 오빠를 안은 아버지. 액자 유리에 금이 갔다. 사진 앞에 빈 통조림 깡통 하나 — 오빠가 마지막으로 올린 것. 먼지가 쌓였다.', 'father') }
+      { g: '🖼️', n: '아버지와 나.jpg', s: '액자 유리 깨짐', a: viewer('아버지와 나.jpg', '아기 오빠를 안은 아버지. 액자 유리에 금이 갔다. 사진 앞에 빈 통조림 깡통 하나 — 오빠가 마지막으로 올린 것. 먼지가 쌓였다.', 'father') },
+      ...films(MYPICS).map(filmRow)
     ], sidePane('사진 작업', '▸ 슬라이드 쇼로 보기<br>▸ 인화 주문<br>▸ 바탕 화면으로 지정'), { path: 'C:\\내 문서\\내 사진', up: ACT.docs }); },
     music() { explorer('music', '내 음악', '🎼', [
       { g: '🎵', n: '바흐_인벤션_8번.mp3', s: '0:24', a: () => ACT.player('bach') }
@@ -2429,9 +2430,9 @@ JESA-TV (476MHz). 놈들 방송국.
     f13() { explorer('cf13', 'folder 13', '📁', [
       { g: '🎞️', n: '행렬_촬영_2422_0412.avi', s: '0:26', a: () => ACT.player('video') },
       { g: '🎞️', n: '강강술래_2422_0413.avi', s: '0:10', a: () => ACT.player('circle') },
-      ...films().map(filmRow),
+      ...films(F13).map(filmRow),
       { g: '📝', n: '가방.txt', s: '1KB', a: () => notepad('bag', '가방.txt', BAG, { ro: true }) }
-    ], '', { path: 'C:\\수사자료\\folder 13', w: 420, h: 280, up: ACT.inv }); },
+    ], '', { path: F13, w: 440, h: films(F13).length ? 400 : 280, up: ACT.inv }); },
     imp() { explorer('imp', 'important', '📁', [
       { g: '📝', n: '수사_요약.txt', s: '2KB', a: ACT.summary },
       { g: '🖼️', n: '제사넷_캡처.bmp', s: '2422-04-11', a: capture },
@@ -2471,7 +2472,7 @@ JESA-TV (476MHz). 놈들 방송국.
           const i = $('.fq', w), res = $('.fres', w);
           const run = () => {
             const q = i.value.trim().toLowerCase(); if (!q) return;
-            const hit = FILES.concat(films().map(([k, f]) => ({ n: f.n, p: 'C:\\수사자료\\folder 13', g: '🎞️', a: () => ACT.player(k), x: () => f.x }))).filter(f => (f.n + ' ' + (f.x ? f.x() : '')).toLowerCase().includes(q));
+            const hit = FILES.concat(films().map(([k, f]) => ({ n: f.n, p: f.p || F13, g: '🎞️', a: () => ACT.player(k), x: () => f.x }))).filter(f => (f.n + ' ' + (f.x ? f.x() : '')).toLowerCase().includes(q));
             res.innerHTML = hit.length ? `<table><thead><tr><th>이름</th><th>폴더</th></tr></thead><tbody>${hit.map((f, k) => `<tr class="r" data-k="${k}"><td>${f.g} ${esc(f.n)}</td><td>${esc(f.p)}</td></tr>`).join('')}</tbody></table>`
               : `<div class="msg">‘${esc(q)}’ 와(과) 일치하는 파일이 없습니다.<br><br>jesa-net 에서 찾아보려면 왼쪽 아래 단추를 누르십시오.</div>`;
             res.querySelectorAll('tr.r').forEach(tr => { const f = hit[+tr.dataset.k]; tr.ondblclick = f.a; tr.onclick = e => { if (narrow() || e.detail === 0) f.a(); }; });
@@ -2727,13 +2728,16 @@ JESA-TV (476MHz). 놈들 방송국.
     }
   }
   const PLAYLIST = [['video', '행렬_촬영_2422_0412.avi'], ['circle', '강강술래_2422_0413.avi'], ['bach', '바흐_인벤션_8번.mp3']];
-  /* 진짜로 찍힌 영상 파일 (v/*.mp4). when() 이 참일 때 folder 13 · 재생 목록 · 파일 검색에 나타남.
-     상 가까이 = 일기 2422-09-05 에 적힌 그 영상 · 흰고무신_취재 = 폐허일보 기자 때 흰고무신이 보낸 것. 둘 다 일기 뒷부분을 되살린 뒤(S.diaryFull) */
+  /* 진짜로 찍힌 영상 파일 (v/*.mp4). when() 이 참일 때 제 폴더(p, 없으면 folder 13) · 재생 목록 · 파일 검색에 나타남.
+     꼬마 생일 = 일기 앞부분 2422-03-18 이라 처음부터 (내 사진) · 상 가까이 · 본당 2층 = 일기 2422-09-05 · 11-08 에 적힌 그 영상 · 흰고무신_취재 = 폐허일보 기자 때 흰고무신이 보낸 것. 뒤 셋은 일기 뒷부분을 되살린 뒤(S.diaryFull) */
+  const F13 = 'C:\\수사자료\\folder 13', MYPICS = 'C:\\내 문서\\내 사진';
   const FILMS = {
+    bday: { src: 'v/bday.mp4', n: '꼬마_생일_2422_0318.avi', dur: 14, p: MYPICS, when: () => true, x: '꼬마 생일 빨간 비행기 모빌 2422-03-18' },
     apple: { src: 'v/apple.mp4', n: '상_가까이_2422_0905.avi', dur: 11.375, when: () => !!S.diaryFull, x: '상 가까이 제사상 사과 오징어 탈 비 2422-09-05' },
+    hall2f: { src: 'v/hall2f.mp4', n: '본당_2층_2422_1108.avi', dur: 18, when: () => !!S.diaryFull, x: '본당 2층 뒷자리 교주 말씀 돼지머리 커튼 기침 2422-11-08' },
     shoes: { src: 'v/shoes.mp4', n: '흰고무신_취재.avi', dur: 9.416, when: () => !!S.diaryFull, x: '흰고무신 취재 골목 비 폐허일보' }
   };
-  const films = () => Object.entries(FILMS).filter(([, f]) => f.when());
+  const films = dir => Object.entries(FILMS).filter(([, f]) => f.when() && (!dir || (f.p || F13) === dir));
   const filmRow = ([k, f]) => ({ g: '🎞️', n: f.n, s: `0:${String(Math.floor(f.dur)).padStart(2, '0')}`, a: () => ACT.player(k) });
   const plist = () => [...PLAYLIST, ...films().map(([k, f]) => [k, f.n]), ...S.recs.map(r => ['rec:' + r.id, '📼 ' + r.name])];
   const fmt = s => `${String(s / 60 | 0).padStart(2, '0')}:${String(s % 60 | 0).padStart(2, '0')}`;
@@ -4509,7 +4513,7 @@ Y —·——    Z ——··
     return `<div class="dbad"><p class="dbh">── 여기서부터 파일 손상 ──</p><pre class="dgar" aria-hidden="true">${esc(g)}</pre>
       <p class="dbm">일기.txt 의 뒷부분 ${rest.length}개 항목이 손상되어 읽을 수 없습니다.</p>${S.recov ? '<p class="dbb"><button class="xbtn drec">♻️ 되살리기로 복구(R)</button></p>' : ''}</div>`;
   }
-  const DFILM = { '2422-09-05': 'apple' };                       // 그날 찍은 영상 (folder 13)
+  const DFILM = { '2422-03-18': 'bday', '2422-09-05': 'apple', '2422-11-08': 'hall2f' };   // 그날 찍은 영상 (내 사진 · folder 13)
   function diaryWin() {
     if (wins.diary) { focus(wins.diary); wins.diary.classList.remove('min'); return; }
     const body = diaryRows().map(([d, wx, t]) => `<section><h4>${d} <small>${esc(wx)}</small></h4><p>${esc(t).replace(/\{([^|}]+)\|([^}]+)\}/g, (m, a, k) => `<mark class="dk${S.found.includes(k) ? ' pin' : ''}" data-k="${k}" tabindex="0">${a}</mark>`).replace(/\n/g, '<br>')}</p>${DFILM[d] ? `<p class="dfilm"><button class="xbtn" data-film="${DFILM[d]}">▶ ${esc(FILMS[DFILM[d]].n)}</button></p>` : ''}</section>`).join('');
@@ -4529,7 +4533,7 @@ Y —·——    Z ——··
   ACT.diary = diaryWin;
   function diaryRestored() {                                    // 되살리기로 뒷부분을 엶: 일기 창 · 부모님 쪽지(마지막 쪽지)가 새로 그려짐
     if (S.diaryFull) return; S.diaryFull = true; S.last = Date.now(); saveGame(); if (wins.wmp && wins.wmp.relist) wins.wmp.relist();
-    setTimeout(() => { if (!S.over && S.diaryFull) balloon('🎞️ folder 13', '일기를 되살리니 13번 폴더에 안 보이던 영상 두 개가 나타났다.', () => ACT.f13(), 12000); }, 14000);
+    setTimeout(() => { if (!S.over && S.diaryFull) balloon('🎞️ folder 13', '일기를 되살리니 13번 폴더에 안 보이던 영상 세 개가 나타났다.', () => ACT.f13(), 12000); }, 14000);
     toPortal({ jesa: 'xclue', key: 'diary2' });                 // 흰고무신: “일기, 살렸어요?” (제사처인 뒤 일기 확인)
     const redo = (k, fn) => { const o = wins[k]; if (!o) return; const L = o.style.left, T = o.style.top; o.close(); fn(); if (wins[k]) { wins[k].style.left = L; wins[k].style.top = T; } };
     redo('diary', diaryWin); redo('pnotes', ACT.pnotes);

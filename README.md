@@ -24,6 +24,8 @@
 - 목소리: 광고 성우 목소리는 공개 음성 합성 모델 Qwen3-TTS 로 만들었고, 실제 성우의 목소리를 흉내 내거나 복제하지 않았습니다. 나머지 대사는 Google Flow 의 음성입니다.
 - 음악: 광고 음악은 새로 지은 가락을 프로그램으로 합성했습니다.
 
+`v/` 의 `bday` · `hall2f` · `cctv` 3편은 Blender 로 만든 **3D 영상**입니다. AI 로 만든 음성은 쓰지 않았습니다.
+
 ## 외부 자료
 
 아래 자료는 각자의 라이선스를 따릅니다. 라이선스 글은 함께 들어 있습니다.
@@ -41,6 +43,8 @@
 CD 드라이브 소리(`cdin` · `cdspin` · `cdseek` · `eject`)는 Freesound 에 CC0(퍼블릭 도메인)로 공개된 실제 드라이브 녹음을 잘라 이었습니다: sed4906 의 Disc drive close(556489) · eject(556488) · reading(556490), SamsterBirdies 의 DVD disc drive spinup/down(594043), EzoGaming 의 CD Seeking(613792).
 
 새 영상 12편의 효과음(발소리 · 비 · 귀뚜라미 · 숨소리 · 옷 스치는 소리 등)도 Freesound 에 CC0 로 공개된 녹음을 썼습니다: lzmraul(389453) · krokoi63(415518) · shelbyshark(476443) · TariqMK(497151) · lartti(523833) · brittgym98(532649) · Rico_Casazza(538930) · aidansamuel(540128) · sidequesting(541545, 618962) · cookies+policy(556626) · UGILA(571628) · leonelmail(579572) · Kawgrim(584866) · Nimlos(590659) · Elandre01(594387) · exorsten(613842) · hannahbelle144(614568) · ideaph(627854) · Urkki69(628260).
+
+3D 영상 `hall2f` · `cctv` 의 기침 소리도 Freesound 의 CC0 녹음입니다: JD_Brick_Productions(620475). 나머지 소리는 프로그램으로 합성했고, `hall2f` 의 웅얼거리는 말씀은 위의 espeak-ng 목소리를 거꾸로 돌린 것입니다.
 
 제사넷 접속 화면 음악(`snd/bbm.mp3`)은 J. S. 바흐의 인벤션 8번(BWV 779, 저작권 만료) 1~12마디입니다. 악보는 Mutopia Project 의 공개 악보(Bach-Gesellschaft 판, CC0 — 퍼블릭 도메인)를 썼고, 소리는 다른 사람의 녹음이 아니라 직접 합성했습니다.
 
