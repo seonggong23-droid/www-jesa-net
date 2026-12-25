@@ -86,7 +86,7 @@ body { font: 16px/1.5 'Galmuri11', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-
 {
 const T = THREE, RW = 360, RH = 270, PI = Math.PI;
 const $ = s => document.querySelector(s);
-const DEBUG = /[?&]debug=1/.test(location.search);
+const DEBUG = /[?&]debug=1/.test(location.search) && /^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname);   // 디버그는 내 컴퓨터에서만
 /* 게임(index.html) 안에 iframe 으로 들어갈 때: 끝나면 시험판 마무리 화면 대신 부모에게 알리고 소리를 줄임 */
 const EMBED = /[?&]embed=1/.test(location.search) && parent !== window;
 /* 대사: 오프닝 초안 B (index.html NARR) 글자 그대로 — 새 대사는 넣지 않음 */

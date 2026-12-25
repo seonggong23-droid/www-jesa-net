@@ -4,6 +4,7 @@
 
 - 바로 하기: https://seonggong23-droid.github.io/www-jesa-net/
 - 제작: **_hyeokjin.jeon** ([Instagram](https://www.instagram.com/_hyeokjin.jeon/))
+- 의견 · 버그 제보: [Instagram @_hyeokjin.jeon](https://www.instagram.com/_hyeokjin.jeon/) 으로 메시지를 보내 주세요. 어떤 화면에서 무엇을 했는지 적어 주시면 빨리 고칠 수 있습니다.
 
 ## 저작권
 
@@ -27,6 +28,12 @@
 | DotGothic16 · Nanum Pen Script · Noto Sans KR 글꼴 | 각 글꼴 제작자 | SIL Open Font License 1.1 | Google Fonts 에서 불러옴 (저장소에 없음) |
 
 라디오 목소리(`snd/radio/`)는 공개 음성 합성 엔진 espeak-ng 로 만든 소리입니다. 엔진 자체는 들어 있지 않습니다.
+
+제사넷 접속 화면 음악(`snd/bbm.mp3`)은 J. S. 바흐의 인벤션 8번(BWV 779, 저작권 만료) 1~12마디입니다. 악보는 Mutopia Project 의 공개 악보(Bach-Gesellschaft 판, CC0 — 퍼블릭 도메인)를 썼고, 소리는 다른 사람의 녹음이 아니라 직접 합성했습니다.
+
+## 저장이 안 될 때
+
+게임은 브라우저에 저장됩니다(localStorage). 사생활 보호 모드나 저장을 막은 설정에서는 저장되지 않고, 게임 안에 한 번 알림이 뜹니다.
 
 ## 파일
 
