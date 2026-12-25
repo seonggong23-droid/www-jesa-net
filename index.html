@@ -1438,7 +1438,7 @@ body.suson #balloon { right: 270px; }
     play('switch', .9);                                                                                   // 딸깍
     termHTML = ''; term.innerHTML = ''; drawTerm();
     $('#pled').classList.add('on'); startNoise(); play('boot', .6);                                       // 전원 불 · 팬 · 부팅음
-    if (live()) { tone(48, 0, 1.6, 'sawtooth', .03); tone(96, .1, 1.4, 'sine', .04); }
+    if (live()) tone(96, .1, 1.4, 'sine', .04);                                                            // 낮은 톱니파(48Hz)는 꿀꿀거려서 뺌
     await wait(900);
     glow('rgba(255, 160, 110, .3)'); g.classList.add('on'); st.classList.add('lit');                     // 브라운관 켜짐
     if (live()) { tone(62, 0, .6, 'sine', .3); tone(31, 0, .7, 'triangle', .2); tone(7800, .05, 1.2, 'sine', .004); }
