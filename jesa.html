@@ -2674,7 +2674,7 @@ var jx = s => { let a = 0xdeadbeef ^ 2427, b = 0x41c6ce57 ^ 2427; for (let i = 0
     const normNick = s => String(s || '').replace(/\s+/g, ' ').replace(/\s*\([\d.*]+\)\s*$/, '').replace(/(HOT|NEW|N)$/, '').trim();   // 끝의 IP (211.36) 는 떼고
     const prof = n => { const p = PROF[n] || (/차림위원회/.test(n) ? [PIC.lock, '-', '제사교 공식 위원회 · 구호소 · 배급 · 어르신 안부', '공식 위원회', '구호소 네 곳', '비공개', '조상님도 이웃도 배부른 세상 ♥ 쪽지는 받지 않습니다.'] : ADMIN_RE.test(n) ? [ADMPIC(n), '비공개', /p0r0c0/.test(n) ? '포교부 간부 · 오징어 탈 2호 (2425.10 교대)' : '포교부 간부 · 오징어 탈', '관리자', '비공개', ADMJOIN(n), '관리자에게는 쪽지를 보낼 수 없습니다.'] : n === '개죽이' ? [FACE2.gae, '-', '-', '탈퇴', '-', '-', '탈퇴한 회원입니다. (사진 파일 손상)'] : (/^신도 \d+$/.test(n) ? [FACE2.bot, '비공개', '-', '신도 · 제사 3회', '본당 B1 전산실 · PC-' + n.replace(/\D/g, '').padStart(2, '0'), BOTJOIN(n), '오늘도 은혜로운 하루^^'] : [PIC.none, '비공개', '-', '신도', '비공개', '비공개', ''])); return { f: p[0], age: p[1], job: p[2], lv: p[3], loc: p[4], join: p[5], intro: p[6] }; };
     function profHtml(nick) {
-      const P = prof(nick), no = ADMIN_RE.test(nick) || nick === '개죽이' || (nick === '흰고무신' && G.rep === 9), mine = board.filter(r => r[2] === nick && !/^d\d/.test(r[5]));
+      const P = prof(nick), no = ADMIN_RE.test(nick) || nick === '개죽이' || (nick === '흰고무신' && G.rep === 9), mine = board.filter(r => r[2] === nick && !/^d\d/.test(r[5]) && !(window.jHide && jHide(r[5])));
       const row = (k, v) => `<tr><th>${k}</th><td>${H(v)}</td></tr>`;
       return `<div class="pf"><div class="pfl"><div class="pph"><img src="${P.f}" alt="${H(nick)} 님의 프로필 사진. 얼굴 자리가 비어 있다"></div><b>${H(nick)}</b><small>${H(P.lv)}</small>
           ${no ? '<button class="pbtn" disabled>쪽지 불가</button>' : '<button class="pbtn" data-dm>✉ 쪽지 보내기</button>'}<span class="pon">${no ? '' : '● 접속 중'}</span></div>
@@ -4113,8 +4113,13 @@ ${postKeys().map(k => `  ${k}: ${CLUE_DESC[k]}`).join('\n')}
       };
 
       /* ── 손님: 흔적(만료 · 삭제)과 3단계 글은 목록에 안 보임 (열람패치는 손님 단계에 없음 · 사용자 요청). 주소로 열면 인증 안내 ── */
+      /* 제사상 음식이 모형이라는 답을 먼저 말해 버리는 글 → 그 단서를 스스로 하나라도 찾은 뒤에만 목록 · 검색에 나옴 (사용자 요청 2026-12)
+         bite = TV 9번 리포터가 전을 깨물자 “딱” · plastic = 끝 자막 · 발주서 · snap = 창고 사진 · hoard = 수거 현황 */
+      J.AFTER = { jsg_6271: ['bite', 'plastic', 'snap', 'hoard'] };
+      J.early = k => !!J.AFTER[k] && !J.AFTER[k].some(x => G.got && G.got[x]);
       const bh0 = boardHide;
       boardHide = function (r) {
+        if (J.early(r[5])) return true;
         if (J.isExp(r[5])) return J.guest() && !J.deep();
         if (J.guest() && J.isDel(r) && !r.gae && !r.miss) return !J.deep();
         if (J.guest() && J.t3Row(r)) return !J.deep();
@@ -4355,7 +4360,8 @@ ${postKeys().map(k => `  ${k}: ${CLUE_DESC[k]}`).join('\n')}
       };
 
       /* ── 시작 · 등급이 바뀌면 다시 그림 ── */
-      J.sync = () => { const g = J.guest(); document.body.classList.toggle('jsg-guest', g); J.head();
+      J.sync = () => { const g = J.guest(), w = Object.keys(J.AFTER).filter(J.early).join(); document.body.classList.toggle('jsg-guest', g); J.head();
+        if (w !== J._w) { const first = J._w === undefined; J._w = w; if (!first) renderBoard(); }   // 단서를 찾으면 숨겨 둔 글이 목록에 나타남
         if (g !== J._g || (G.lv || 0) !== J._lv) { J._g = g; J._lv = G.lv || 0; renderBoard(); document.querySelectorAll('#pagev .jsg-cw').forEach(e => e.remove()); markPosts(); }   // 등급이 바뀌면 댓글 칸도 다시
         else J.ccRefresh(); };
       J.renumber(); J.emoPut(); J.cmLoad(); applyRst(); J.sync(); renderBoard(); markPosts();
