@@ -598,6 +598,17 @@
   #bye.visit .vend b { margin-bottom: 10px; color: #ff5a5a; font-size: 28px; text-shadow: 0 0 16px #000; }
   #bye.visit .vend .ecol, #bye.visit .vend small { opacity: 1; animation: none; }
   #bye.visit.skip .vs, #bye.visit.skip .vs * { transition-duration: .4s; }
+  /* 엔딩 3D 장면 (endFilm): 까만 화면에 첫 문장 → 영상이 화면 가득 → 엔딩 글 */
+  #bye.end.efilm { display: block; padding: 0; overflow: hidden; cursor: pointer; }
+  #bye.efilm .efl { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; transition: opacity .8s; }
+  #bye.efilm .efl p { margin: 0; font-size: 18px; letter-spacing: .04em; }
+  #bye.efilm video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; opacity: 0; transition: opacity .7s; }
+  #bye.efilm.on video { opacity: 1; } #bye.efilm.on .efl { opacity: 0; } #bye.end.efilm.off video, #bye.end.efilm.off .efskip, #bye.end.efilm.off .efhush { opacity: 0; }
+  #bye.efilm .efskip, #bye.efilm .efhush { position: absolute; bottom: max(16px, env(safe-area-inset-bottom)); font: 12px Tahoma, "Malgun Gothic", sans-serif; transition: opacity .4s; }
+  #bye.efilm .efskip { right: 16px; min-height: 32px; padding: 0 14px; color: #ddd; background: rgba(0, 0, 0, .55); border: 1px solid #8a8a8a; cursor: pointer; }
+  #bye.efilm.on .efskip { opacity: .6; }
+  #bye.efilm .efskip:hover, #bye.efilm .efskip:focus-visible { opacity: 1; color: #fff; border-color: #f8a858; }
+  #bye.efilm .efhush { left: 16px; line-height: 32px; color: #ddd; text-shadow: 0 0 4px #000; }
   @media (max-width: 600px) {
     #welcome .wl { width: 100%; border-right: 0; align-items: center; text-align: center; padding: 0; top: 90px; bottom: auto; height: 120px; }
     #welcome .wr { left: 0; top: 230px; align-items: center; padding: 0 16px; }
@@ -1978,11 +1989,36 @@ body.suson #balloon { right: 270px; }
     const b = $('#bye'); b.style.display = 'flex'; b.className = 'scr end'; b.innerHTML = '';
     if (k === 'visit') return visitScene(b, t, seen, k);
     if (!vk && (k === 'happy' || k === 'sad')) return story(b, k, t, k === 'happy' ? HAPPY : sadPages(), seen);
-    const h = document.createElement('b'); h.textContent = t; b.appendChild(h);
-    lines.forEach((l, i) => { const p = document.createElement('p'); p.textContent = l || ' '; p.style.animationDelay = (.8 + i * .9) + 's'; b.appendChild(p); });
-    const [rl, col, sm] = endFoot(k, seen), d0 = .8 + lines.length * .9;
-    rl.style.animationDelay = (d0 + .6) + 's'; col.style.animationDelay = (d0 + 1.2) + 's'; sm.style.animationDelay = (d0 + 1.6) + 's'; b.append(rl, col, sm);
-    setTimeout(() => b.onclick = () => { again3d(); location.reload(); }, 2500);
+    const cut = vk ? null : ENDFILM[k], n0 = cut ? cut.n : 0;       // 앞의 n0 줄은 영상 전에 이미 읽은 글 → 글 화면에서는 바로 보임
+    const page = () => {
+      const h = document.createElement('b'); h.textContent = t; b.appendChild(h);
+      lines.forEach((l, i) => { const p = document.createElement('p'); p.textContent = l || ' '; p.style.animationDelay = (i < n0 ? .2 : .8 + (i - n0) * .9) + 's'; b.appendChild(p); });
+      const [rl, col, sm] = endFoot(k, seen), d0 = .8 + (lines.length - n0) * .9;
+      rl.style.animationDelay = (d0 + .6) + 's'; col.style.animationDelay = (d0 + 1.2) + 's'; sm.style.animationDelay = (d0 + 1.6) + 's'; b.append(rl, col, sm);
+      setTimeout(() => b.onclick = () => { again3d(); location.reload(); }, 2500);
+    };
+    if (cut) endFilm(b, cut, lines.slice(0, n0).filter(Boolean), page); else page();
+  }
+  /* 엔딩 3D 장면 (Blender): n = 영상 전에 먼저 보여 주는 글줄 수 · x = 화면을 읽어 주는 설명. 변형(배부른 신도 · 닫힌 제사넷)에는 없음 */
+  const ENDFILM = {
+    bad: { src: 'v/end_bad.mp4', n: 1, x: '현관문 밖에 삼베 상복 여덟 명이 서 있다. 상 위의 오징어 탈이 사과를 베어 문다.' },
+    merry: { src: 'v/end_merry.mp4', n: 2, x: '커튼 뒤. 마이크 줄에 빨간 종이비행기가 흔들린다. 오징어 탈이 실리콘 돼지머리를 내게 씌워 준다. 0시 생중계.' },
+    name: { src: 'v/end_name.mp4', n: 3, x: '0시 생중계. 돼지머리 교주가 입을 벙긋거린다. 커튼 뒤에서 오징어 탈이 마이크에 대고 말한다.' }
+  };
+  /* 첫 문장 → 영상 → next(). 누르면 건너뜀. 소리가 막힌 브라우저는 소리 없이 틀고 누르면 소리. 영상이 안 열리거나 8초 넘게 멈추면 그냥 글로 */
+  function endFilm(b, cut, lead, next) {
+    b.classList.add('efilm');
+    b.innerHTML = `<div class="efl">${lead.map((l, i) => `<p style="animation-delay:${.3 + i * 1.5}s">${esc(l)}</p>`).join('')}</div><video playsinline preload="auto" aria-label="${esc(cut.x)}"></video><button type="button" class="efskip">건너뛰기 ▶▶</button>`;
+    const v = $('video', b); let done = false, went = false, last = -1, idle = 0;
+    v.volume = muted ? 0 : Math.min(1, MV * chV('media')); v.src = cut.src;
+    const finish = () => { if (done) return; done = true; clearTimeout(tm); clearInterval(dog); b.onclick = null; b.classList.add('off');
+      setTimeout(() => { v.pause(); v.removeAttribute('src'); v.load(); b.className = 'scr end'; b.innerHTML = ''; next(); }, went ? 700 : 300); };
+    const go = () => { if (done) return; went = true; b.classList.add('on'); const p = v.play();
+      if (p && p.catch) p.catch(e => { if (done || !e || e.name !== 'NotAllowedError') return; v.muted = true; const h = document.createElement('span'); h.className = 'efhush'; h.textContent = '화면을 누르면 소리가 납니다'; b.appendChild(h); v.play().catch(() => {}); }); };
+    const tm = setTimeout(go, 700 + lead.length * 1500 + 600);
+    const dog = setInterval(() => { if (!went || document.hidden) return; if (v.currentTime !== last) { last = v.currentTime; idle = 0; } else if (++idle >= 16) finish(); }, 500);
+    v.addEventListener('ended', finish); v.addEventListener('error', finish);
+    b.onclick = e => { const h = $('.efhush', b); if (h && !e.target.closest('.efskip')) { h.remove(); v.muted = false; v.play().catch(() => {}); return; } finish(); };
   }
   /* 엔딩 끝: 현실 연결 한 줄 + 엔딩 모음 (변형은 부모 칸에 작게) + ‘알아낸 것 · 화면을 누르면 처음부터’ */
   function endFoot(k, seen) {
