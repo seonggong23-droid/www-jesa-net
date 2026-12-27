@@ -25,6 +25,9 @@ body { font: 16px/1.5 'Galmuri11', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-
 #crt { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .22) 0 1px, transparent 1px 3px); mix-blend-mode: multiply; }
 #vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 72% 68% at 50% 48%, transparent 52%, rgba(0, 0, 0, .55) 78%, rgba(0, 0, 0, .96) 100%); }
 #label { position: absolute; pointer-events: none; padding: 2px 7px; background: rgba(0, 0, 0, .78); border: 1px solid var(--line); color: #f3e4c2; font-size: clamp(13px, 2.6cqw, 17px); white-space: nowrap; transform: translate(-50%, -130%); }
+#glint { position: absolute; width: clamp(26px, 5.6cqw, 44px); aspect-ratio: 1; pointer-events: none; transform: translate(-50%, -50%); filter: drop-shadow(0 0 6px #ffd98a); animation: glint 1.5s ease-in-out infinite; }
+#glint::before { content: ''; position: absolute; inset: 0; background: #fff3cf; clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%); }
+@keyframes glint { 0%, 100% { opacity: .15; scale: .55; } 50% { opacity: 1; scale: 1; } }
 #inv { position: absolute; left: 3cqw; top: 3cqw; display: flex; gap: 6px; align-items: center; pointer-events: none; font-size: clamp(13px, 2.4cqw, 16px); color: var(--ink); }
 #inv canvas { width: clamp(26px, 5.4cqw, 40px); height: auto; image-rendering: pixelated; border: 1px solid var(--line); background: rgba(0, 0, 0, .6); }
 #place { position: absolute; left: 50%; top: 3.4cqw; transform: translateX(-50%); pointer-events: none; font-size: clamp(12px, 2.3cqw, 15px); color: var(--dim); letter-spacing: .1em; opacity: 0; transition: opacity 1s; white-space: nowrap; }
@@ -67,6 +70,7 @@ body { font: 16px/1.5 'Galmuri11', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-
   <div id="crt"></div><div id="vig"></div>
   <div id="place"></div>
   <div id="label" hidden></div>
+<div id="glint" aria-hidden="true" hidden></div>
   <div id="inv" hidden><canvas id="invcd" width="16" height="16"></canvas><span>CD</span></div>
   <div id="photo" hidden><canvas id="photocv"></canvas></div>
   <div id="dlg" hidden><span id="dtext"></span><span class="more" hidden>▼</span></div>
@@ -91,7 +95,7 @@ const DEBUG = /[?&]debug=1/.test(location.search) && /^(localhost|127\.0\.0\.1|\
 const EMBED = /[?&]embed=1/.test(location.search) && parent !== window;
 /* 대사: 오프닝 초안 B (index.html NARR) 글자 그대로 — 새 대사는 넣지 않음 */
 const N = ['할아버지가 구호소에서 상자를 받아 오셨다.', '화장지, 비누, 양초, 사과 한 알.', '그리고 CD 한 장.', '동네 사람들은 구호소를 고마워한다.', '우리 집은 우리끼리 진짜 제사를 지낸다.',
-  '위층 오빠 방에는 컴퓨터가 있다.', '오빠는 2423년 1월 1일에 사라졌다.', '“꼬마야, 행렬 지나가면 불 꺼.”', '오빠를 찾을 수 있을까...', '발전기엔 연료 3시간 30분이 남아 있다...'];
+  '위층 오빠 방에는 컴퓨터가 있다.', '오빠는 2423년 1월 1일에 사라졌다.', '“꼬마야, 행렬 지나가면 불 꺼.”', '오빠를 찾을 수 있을까...', '발전기 연료는 3시간 30분어치 남았다...'];
 
 /* ── 렌더러: 360×270 에 그리고 → 색 줄이기 · 디더 · 잡티 를 거쳐 화면에 (CSS 로 키움, pixelated) ── */
 const canvas = $('#gl');
@@ -100,7 +104,7 @@ try { renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference
 catch (e) {
   /* 게임 안이면: 3D 없이 바로 모니터 화면으로 (부모가 나레이션을 원래대로 보여 줌) */
   if (EMBED) { try { parent.postMessage({ opening3d: 'done', skipped: true }, '*'); } catch (er) {} }
-  $('#start').innerHTML = '<h1>이 브라우저에서는 3D 화면을 열 수 없습니다</h1><p>WebGL 을 켜거나 다른 브라우저로 열어 주세요.</p>'; throw e;
+  $('#start').innerHTML = '<h1>이 브라우저에서는 3D 화면을 열 수 없습니다</h1><p>WebGL을 켜거나 다른 브라우저로 열어 주세요.</p>'; throw e;
 }
 renderer.setPixelRatio(1); renderer.setSize(RW, RH, false);
 const rt = new T.WebGLRenderTarget(RW, RH, { minFilter: T.NearestFilter, magFilter: T.NearestFilter });
@@ -525,7 +529,7 @@ const S1 = Scene('house', 0x040302, 0x060403, .16, '1층 우리 집. 장판 바�
     else if (id === 'ward') wardEv();
     else if (id === 'quilt') quiltEv();
     else if (id === 'door') {
-      if (!(F.cd && F.table)) { blip(70, .25, .1, 'sawtooth', 50); say(['아직 나갈 때가 아니다.']); return; }
+      if (!(F.cd && F.table)) { blip(70, .25, .1, 'sawtooth', 50); say(['아직 나갈 때가 아니다. ' + (!F.open ? '상자를 안 열어 봤다.' : !F.cd ? '상자 속 CD를 안 챙겼다.' : '제사상을 안 살펴봤다.')]); idleT = 99; return; }
       blip(140, .5, .08, 'sawtooth', 60); go('door'); busy = true; setTimeout(() => toScene(S2), 600);
     }
   };
@@ -1086,13 +1090,26 @@ function hover(e) {
   wrap.classList.toggle('hot', !!id); label.hidden = !id;
   if (id) { label.textContent = S.names[id]; label.style.left = (e.clientX - r.left) + 'px'; label.style.top = (e.clientY - r.top) + 'px'; }
 }
+/* 8초 동안 아무것도 누르지 않으면 다음에 누를 것이 반짝임 (작가 승낙 2026-12-27) */
+const glint = $('#glint'), gv = new T.Vector3(); let idleT = 0, idleAt = 0;
+const nextId = () => S === S1 ? (view === 'box' ? (F.open && !F.cd ? 'cd' : null) : view !== 'room' ? null : !F.cd ? 'box' : !F.table ? 'table' : 'door')
+  : S === S2 ? (view === 'bottom' ? (F.gate ? 'stairs' : 'gate') : view === 'top' ? 'door2' : null)
+  : view === 'room' ? (F.gen ? 'desk' : 'gen') : view === 'desk' && F.gen && !F.ins ? 'pc' : null;
+function glintUI() {
+  const now = performance.now(), dt = Math.min(1, (now - idleAt) / 1000); idleAt = now;   // 화면이 느린 기기에서도 실제 시간으로
+  idleT = !started || ended || busy || !dlg.hidden || !photo.hidden ? (idleT > 90 ? idleT : 0) : idleT + dt;
+  const id = idleT > 8 && started && !ended && !busy && dlg.hidden && photo.hidden ? nextId() : null;
+  if (!id) { glint.hidden = true; return; }
+  if (S.anchorPos && S.anchorPos[id]) gv.copy(S.anchorPos[id]); else { const [o, dy] = S.anchor[id]; o.getWorldPosition(gv); gv.y += dy; }
+  gv.project(cam); glint.style.left = (gv.x + 1) / 2 * 100 + '%'; glint.style.top = (1 - gv.y) / 2 * 100 + '%'; glint.hidden = false;
+}
 wrap.addEventListener('pointermove', hover);
 wrap.addEventListener('click', e => {
   if (e.target.closest('button') || !started || ended) return;
   if (!dlg.hidden) { advance(); return; }
   if (!photo.hidden) { hidePhoto(); return; }
   if (busy) return;
-  label.hidden = true;
+  label.hidden = true; idleT = 0;
   const id = pick(e); if (id) S.act(id); else if (S.close.includes(view)) home();
 });
 $('#back').addEventListener('click', e => { e.stopPropagation(); if (!busy) home(); });
@@ -1113,7 +1130,7 @@ const fsAuto = () => { if (EMBED) try { parent.jesaFS && parent.jesaFS.auto(); }
 /* 아이폰 사파리는 전체 화면 기능이 없음 → 홈 화면에 추가해서 열면 꽉 참 (게임이 맨 바깥 창일 때만 · 홈 화면에서 연 경우는 빼고) */
 try {
   const top1 = EMBED ? parent === top : window === top, home = navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
-  if (/iPhone|iPod/.test(navigator.userAgent) && top1 && !home) { const t = document.createElement('p'); t.className = 'tip'; t.textContent = '아이폰은 Safari 에서 공유 → ‘홈 화면에 추가’ 로 열면\n전체 화면으로 볼 수 있습니다'; $('#start').appendChild(t); }
+  if (/iPhone|iPod/.test(navigator.userAgent) && top1 && !home) { const t = document.createElement('p'); t.className = 'tip'; t.textContent = '아이폰은 Safari에서 공유 → ‘홈 화면에 추가’로 열면\n전체 화면으로 볼 수 있습니다'; $('#start').appendChild(t); }
 } catch (e) {}
 function begin() { if (started) return; started = true; fsAuto(); $('#start').hidden = true; audioOn(); fade.style.opacity = 0; enter(S); ['img/relief_bag.jpg', 'img/flyer_apple.jpg', 'img/posters.jpg'].forEach(loadPic); }
 $('#start').addEventListener('click', e => { e.stopPropagation(); begin(); });   /* 시작 누름이 장면 클릭으로 이어지지 않게 */
@@ -1149,7 +1166,7 @@ function frame(now) {
   post.uniforms.uT.value = tt;
   const k = 1 - Math.exp(-dt * 3.2); camP.lerp(S.views[view][0], k); camL.lerp(S.views[view][1], k);
   cam.position.set(camP.x + Math.sin(tt * .31) * .012, camP.y + Math.sin(tt * .53) * .008, camP.z); cam.lookAt(camL);
-  S.update(dt, tt); turnUI();
+  S.update(dt, tt); turnUI(); glintUI();
   renderer.setRenderTarget(rt); renderer.render(S.sc, cam);
   renderer.setRenderTarget(null); renderer.render(postScene, postCam);
   /* 게임 안이면: 첫 장면을 실제로 그린 뒤에 부모에게 ‘떴다’ 고 알림 (못 그리면 부모가 5초 뒤 원래 첫 화면으로) */
