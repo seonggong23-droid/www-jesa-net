@@ -1977,7 +1977,7 @@ var jx = s => { let a = 0xdeadbeef ^ 2427, b = 0x41c6ce57 ^ 2427; for (let i = 0
       if (state !== 'new') return;
       hush(); gone(true);
     };
-    const show = () => { if (state !== 'new') return; if (Date.now() < lim && (BUD.busy() || open.lvup || (document.activeElement && document.activeElement.matches('input, textarea')))) return setTimeout(show, 2000);   // 2호와 말하는 중 · 등급 알림이 떠 있는 중 · 글을 쓰는 중이면 끝나고 (길어야 1분). 겹쳐 뜨면 ✕ 를 잘못 눌러 글이 지워짐
+    const show = () => { if (state !== 'new') return; if (Date.now() < lim && (BUD.busy() || open.lvup || (document.activeElement && document.activeElement.matches('input, textarea')) || [...document.querySelectorAll('.win input, .win textarea, .wn')].some(e => e.offsetHeight > 0))) return setTimeout(show, 2000);   // 2호와 말하는 중 · 등급 알림이 떠 있는 중 · 글을 쓰는 중 · 답을 쓰는 창(신도 인증 · 로그인 · 글쓰기)이 열려 있으면 끝나고 (길어야 1분). 겹쳐 뜨면 ✕ 를 잘못 눌러 글이 지워짐
       at = Date.now();
       JEV.set('gae', 'shown'); JEV.set('gaeT', { shown: Date.now() }); post(); np.classList.add('show'); window.SFX && SFX.letter(); exp = setTimeout(autoDelete, EXPIRE); };
     np.addEventListener('click', e => {

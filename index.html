@@ -1942,8 +1942,9 @@ let balloonAct = null, bt;
   const bQ = []; let bBusy = false;
   function balloon(...a) { bQ.push(a); if (!bBusy) bNext(); }
   function bNext() { const a = bQ.shift(); if (!a) { bBusy = false; return; } bBusy = true; showBalloon(...a); setTimeout(bNext, 2600); }
-  /* 풍선이 제사넷 메신저의 답장 칸 · [보내기] 를 덮으면 비켜 앉음: 휴대폰 세로 = 위쪽 도구 모음 자리, 그 밖 = 메신저 왼쪽 */
+  /* 풍선이 제사넷 메신저의 답장 칸 · [보내기] · 수사 노트의 [확인] 을 덮으면 비켜 앉음: 휴대폰 세로 = 위쪽 도구 모음 자리, 그 밖 = 메신저 왼쪽 */
   function budBox() {
+    { const w = wins.board, k = w && !w.classList.contains('min') && topWin() === w && $('.dok', w); if (k && !k.hidden && k.offsetHeight) { const r = k.getBoundingClientRect(); return { l: r.left - 6, t: r.top - 6, r: r.right + 6, b: r.bottom + 6 }; } }   // 수사 노트의 [확인] (누르려는 순간 쪽지 알림이 덮으면 대화창이 대신 열렸음)
     try { const w = wins.ie, f = portal(), e = f && f.contentDocument.getElementById('bud'); if (!w || !e || !e.offsetHeight || w.classList.contains('min') || topWin() !== w) return null;
       const q = f.getBoundingClientRect(), r = e.getBoundingClientRect(), x = q.left + f.clientLeft, y = q.top + f.clientTop; return { l: x + r.left, t: y + r.top, r: x + r.right, b: y + r.bottom, f: y }; } catch (e) { return null; }
   }
