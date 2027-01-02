@@ -22,7 +22,7 @@ body { font: 16px/1.5 'Galmuri11', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-
 #wrap { position: relative; width: min(100vw, calc(100vh * 4 / 3)); aspect-ratio: 4 / 3; container-type: inline-size; overflow: hidden; background: #000; touch-action: manipulation; }
 #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
 #wrap.hot { cursor: pointer; }
-#crt { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .22) 0 1px, transparent 1px 3px); mix-blend-mode: multiply; }
+#crt { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, rgba(0, 0, 0, .22) 0 1px, transparent 1px 3px) left bottom / 100% 3px; mix-blend-mode: multiply; }
 #vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 72% 68% at 50% 48%, transparent 52%, rgba(0, 0, 0, .55) 78%, rgba(0, 0, 0, .96) 100%); }
 #label { position: absolute; pointer-events: none; padding: 2px 7px; background: rgba(0, 0, 0, .78); border: 1px solid var(--line); color: #f3e4c2; font-size: clamp(13px, 2.6cqw, 17px); white-space: nowrap; transform: translate(-50%, -130%); }
 #glint { position: absolute; width: clamp(26px, 5.6cqw, 44px); aspect-ratio: 1; pointer-events: none; transform: translate(-50%, -50%); filter: drop-shadow(0 0 6px #ffd98a); animation: glint 1.5s ease-in-out infinite; }
@@ -979,10 +979,11 @@ const S3 = Scene('oppa', 0x030306, 0x050508, .12, '2층 오빠 방. 시멘트 �
 
 /* ── 소리 (Web Audio) ── */
 let ac = null, master = null, NB = null; const G = {};
+const savedVol = () => { try { const o = JSON.parse(localStorage.getItem('jesa_vol') || 'null'); return !o ? 1 : o.muted ? 0 : Math.min(1.2, (o.mv != null ? o.mv : .8) / .8); } catch (e) { return 1; } };   // 바탕 화면의 볼륨 컨트롤에서 맞춰 둔 크기
 function audioOn() {
   if (ac) { ac.resume && ac.resume(); return; }
   try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
-  master = ac.createGain(); master.gain.value = .9; master.connect(ac.destination);
+  master = ac.createGain(); master.gain.value = .9 * savedVol(); master.connect(ac.destination);
   const mk = k => { G[k] = ac.createGain(); G[k].gain.value = 0; G[k].connect(master); return G[k]; };
   mk('hum'); [[60, 1], [120, .35], [180, .12]].forEach(([f, v]) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.value = v; o.connect(g); g.connect(G.hum); o.start(); });
   const buf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = buf.getChannelData(0); let l = 0;
