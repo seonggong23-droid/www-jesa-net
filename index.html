@@ -4,6 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
 <title>www-jesa-net/game</title>
 <!-- 링크 미리보기 (카카오톡 · 문자 · SNS): 주소는 GitHub Pages 사이트 기준 — 저장소 이름이 바뀌면 아래 주소도 바꿔야 함. 큰 favicon 보다 앞에 둬야 미리보기 로봇이 빨리 찾음 -->
 <meta name="description" content="위층 오빠 방에는 컴퓨터가 있다. 오빠는 2423년 1월 1일에 사라졌다. 오빠를 찾을 수 있을까...">
@@ -77,7 +78,7 @@
   #glass::before, #glass::after { display: none !important; }
   #glass::before { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 26px 10px rgba(0, 0, 0, .8), inset 0 0 6px 3px #000;
     background: radial-gradient(ellipse 118% 112% at 50% 50%, transparent 52%, rgba(0, 0, 0, .6) 100%), linear-gradient(160deg, rgba(255, 245, 225, .14), rgba(255, 245, 225, .03) 28%, transparent 46%); }
-  #glass::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .3) 0 1.6px, transparent 1.6px 4px); opacity: 0; transition: opacity .6s; }
+  #glass::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(0deg, rgba(0, 0, 0, .3) 0 1.6px, transparent 1.6px 4px) left bottom / 100% 4px; opacity: 0; transition: opacity .6s; }
   #glass.on::after { opacity: 1; }
   #glass .term { position: absolute; z-index: 1; inset: 8.5% 8.5%; font: 2.75cqw/1.6 "DotGothic16", "Courier New", monospace; color: #cbd4cf; white-space: pre-wrap; word-break: keep-all; overflow: hidden; filter: blur(.45px);
     text-shadow: 0 0 .6cqw rgba(185, 230, 210, .6), .16cqw 0 rgba(255, 70, 60, .3), -.16cqw 0 rgba(60, 130, 255, .3); }
@@ -122,9 +123,10 @@
   #load .mark .stars { width: 112px; height: 94px; overflow: visible; }
   #load .stars .s3 { animation: twk 6s steps(1) infinite; }                     /* 별은 거의 가만히 · 작은 별만 가끔 깜빡 */
   @keyframes twk { 0%, 88%, 100% { opacity: 1; } 90%, 94% { opacity: .25; } }
+  /* 가는 가로줄은 repeating-linear-gradient 대신 3px 조각을 이어 붙임: 사파리 계열에서 굵은 띠로 뭉쳐 보이던 것 (2027-01 기기 점검) */
   /* 1990~2000년대 브라운관 느낌: 주사선 · 지글거리는 잡음 · 가장자리 어둡게 · 천천히 내려가는 밝은 띠 · 아주 약한 깜빡임 */
   .crt { position: absolute; inset: 0; z-index: 20; pointer-events: none; overflow: hidden; }
-  .crt::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .1) 0 1px, transparent 1px 3px), radial-gradient(ellipse at 50% 50%, transparent 62%, rgba(0, 0, 0, .26) 100%); animation: crtflk 4.5s steps(1) infinite; }
+  .crt::before { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0, 0, 0, .1) 0 1px, transparent 1px 3px) left bottom / 100% 3px, radial-gradient(ellipse at 50% 50%, transparent 62%, rgba(0, 0, 0, .26) 100%); animation: crtflk 4.5s steps(1) infinite; }
   .crt::after { content: ''; position: absolute; inset: -40px; opacity: .06; mix-blend-mode: screen; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); animation: crtn .32s steps(4) infinite; }
   .crt i { position: absolute; left: 0; right: 0; height: 90px; top: -90px; background: linear-gradient(transparent, rgba(255, 255, 255, .025), transparent); animation: crtbar 7s linear infinite; }
   @keyframes crtn { 0% { transform: translate(0, 0); } 25% { transform: translate(-23px, 11px); } 50% { transform: translate(14px, -19px); } 75% { transform: translate(-8px, 27px); } }
@@ -166,15 +168,15 @@
     filter: saturate(calc(1 + var(--rot) * .8)) hue-rotate(calc(var(--rot) * -20deg)); }
   /* 바탕 사진 위에만: 브라운관 가로줄 + 유리에 비친 빛 + 천천히 내려가는 밝은 띠 (아이콘 · 창은 그 위라 또렷함) */
   #desk::before, #desk::after { content: ''; position: absolute; left: 0; right: 0; pointer-events: none; }
-  #desk::before { top: 0; bottom: 0; background: linear-gradient(118deg, rgba(255, 255, 255, .1), transparent 34%), repeating-linear-gradient(0deg, rgba(0, 8, 24, .13) 0 1px, rgba(255, 255, 255, .1) 1px 2px, rgba(255, 255, 255, .03) 2px 3px); }
+  #desk::before { top: 0; bottom: 0; background: linear-gradient(118deg, rgba(255, 255, 255, .1), transparent 34%), linear-gradient(0deg, rgba(0, 8, 24, .13) 0 1px, rgba(255, 255, 255, .1) 1px 2px, rgba(255, 255, 255, .03) 2px 3px) left bottom / 100% 3px; }
   #desk::after { z-index: 0; height: 110px; top: -110px; background: linear-gradient(transparent, rgba(255, 255, 255, .06), transparent); animation: crtbar 11s linear infinite; }
   @media (prefers-reduced-motion: reduce) { #desk::after { animation: none; } }
   /* 모니터 화면 질감: 세로 RGB 줄 + 가로 주사선 + 가장자리 어두움. 로고를 연타할수록(--rot) 진해짐 */
   #crt { position: fixed; inset: 0; z-index: 150000; pointer-events: none; opacity: calc(.6 + var(--rot) * .4);
     background:
       radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, calc(.08 + var(--rot) * .22)) 100%),
-      repeating-linear-gradient(0deg, rgba(0, 0, 0, calc(.05 + var(--rot) * .22)) 0 1px, transparent 1px 3px),
-      repeating-linear-gradient(90deg, rgba(255, 40, 40, .035) 0 1px, rgba(40, 255, 90, .03) 1px 2px, rgba(40, 90, 255, .045) 2px 3px); }
+      linear-gradient(0deg, rgba(0, 0, 0, calc(.05 + var(--rot) * .22)) 0 1px, transparent 1px 3px) left bottom / 100% 3px,
+      linear-gradient(90deg, rgba(255, 40, 40, .035) 0 1px, rgba(40, 255, 90, .03) 1px 2px, rgba(40, 90, 255, .045) 2px 3px) 0 0 / 3px 100%; }
   .icons { position: absolute; inset: 0; }
   .icons .ic { position: absolute; touch-action: none; }
   .icons .ic.drag { opacity: .65; z-index: 2; }
@@ -279,7 +281,7 @@
   .dlg .cdl .p9 { width: 100%; height: 20px; padding: 3px; background: #fff; box-shadow: inset 1px 1px #808080, inset -1px -1px #fff, inset 2px 2px #404040, inset -2px -2px #dfdfdf; }
   .dlg .cdl .p9 i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, #0a246a 0 9px, transparent 9px 11px); }
   .dlg .cdl .btns { gap: 16px; }
-  .dlg .cdl > * { flex: none; } .dlg .cdl .h9 { margin: -4px 0 0; font-size: 12px; line-height: 1.55; color: #222; text-align: left; } .dlg .cdl .h9:empty { display: none; } .dlg .cdl .h9 small { display: block; margin-top: 3px; color: #444; font-size: 11.5px; }
+  .dlg .cdl > * { flex: none; } .dlg .cdl .h9 { margin: -4px 0 0; font-size: 12px; line-height: 1.55; color: #222; text-align: left; } .dlg .cdl .h9:empty { display: none; } .dlg .cdl .h9go { text-decoration: underline; cursor: pointer; color: #0a246a; } .dlg .cdl .h9.hey { animation: h9hey .34s steps(1) 4; } @keyframes h9hey { 50% { background: #ffe98a; } } .dlg .cdl .h9 small { display: block; margin-top: 3px; color: #444; font-size: 11.5px; }
   .xbtn:disabled { color: #8a877f; text-shadow: 1px 1px #fff; cursor: default; outline: 0 !important; }
   .xbtn { min-width: 76px; padding: 3px 10px; border: 1px solid #003c74; border-radius: 3px; background: linear-gradient(#fff, #ecebe6 86%, #d6d0c5); cursor: pointer; }
   .xbtn:hover { box-shadow: inset 0 0 0 2px #f8b636; }
@@ -429,6 +431,7 @@
   /* 풍선 도움말 · 볼륨 */
   #balloon { position: fixed; right: 10px; bottom: 40px; z-index: 90002; width: 260px; padding: 10px 12px; background: #ffffe1; border: 1px solid #000; border-radius: 8px; box-shadow: 2px 2px 5px rgba(0, 0, 0, .35); display: none; cursor: pointer; }
   #balloon::after { content: ""; position: absolute; right: 40px; bottom: -10px; border: 10px solid transparent; border-top-color: #ffffe1; border-bottom: 0; filter: drop-shadow(0 1px 0 #000); }
+  #balloon.off::after { display: none; }
   #balloon b { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; padding-right: 14px; }
   #balloon .bx { position: absolute; right: 6px; top: 4px; }
   #balloon #bmsg { display: block; line-height: 1.5; white-space: pre-line; }
@@ -552,7 +555,7 @@
   #bsod { display: none; background: #0000aa; color: #fff; font: 16px/1.5 "Lucida Console", Consolas, monospace; padding: 40px; white-space: pre-wrap; }
   #bye { display: none; background: #000; color: #f8a858; font: 20px Tahoma, "Malgun Gothic", sans-serif; align-items: center; justify-content: center; text-align: center; flex-direction: column; gap: 14px; padding: 24px; }
   #bye small { color: #888; font-size: 12px; }
-  #bye.end { gap: 4px; color: #ddd; font-size: 16px; line-height: 1.7; }
+  #bye.end { gap: 4px; color: #ddd; font-size: 16px; line-height: 1.7; word-break: keep-all; overflow-wrap: break-word; }
   #bye.end b { color: #f8a858; font-size: 28px; margin-bottom: 18px; }
   #bye.end.bad b { color: #ff5a5a; }
   #bye.end p, #bye.end small { opacity: 0; animation: fin .9s forwards; }
@@ -629,7 +632,8 @@
   }
   /* ───── 윈도우 XP 비트맵 글꼴 느낌: 영문 · 숫자는 도트 글꼴, 한글은 굴림 ───── */
   :root { --xpf: "DotGothic16", Gulim, "굴림", Dotum, "돋움", Tahoma, sans-serif; }
-  #desk, #desk *, #task, #task *, #smenu, #smenu *, #balloon, #balloon *, #volpop, #volpop *, #xfd, #xfd *, .xmsg, .xmsg *, #ctxm, #ctxm *, #xpbye, #xpbye *, #welcome .user, #welcome .user *, #welcome .wl p, #welcome .wbot, #welcome .wcopy { font-family: var(--xpf) !important; -webkit-font-smoothing: none; }
+  #desk, #desk *, #task, #task *, #smenu, #smenu *, #balloon, #balloon *, #volpop, #volpop *, #xfd, #xfd *, .xmsg, .xmsg *, #ctxm, #ctxm *, #xpbye, #xpbye *, #welcome .user, #welcome .user *, #welcome .wl p, #welcome .wbot, #welcome .wcopy { font-family: var(--xpf) !important; }
+  @media (-webkit-min-device-pixel-ratio: 2) { #desk, #desk *, #task, #task *, #smenu, #smenu *, #balloon, #balloon *, #volpop, #volpop *, #xfd, #xfd *, .xmsg, .xmsg *, #ctxm, #ctxm *, #xpbye, #xpbye *, #welcome .user, #welcome .user *, #welcome .wl p, #welcome .wbot, #welcome .wcopy { -webkit-font-smoothing: none; } }   /* 도트 느낌은 촘촘한 화면(맥북)에서만: 보통 모니터에 연결한 맥에서는 글자 획이 빠져서 안 읽힘 */
   #startb { font-family: "Franklin Gothic Medium", Tahoma, sans-serif !important; white-space: nowrap; flex: none; }
   #desk .w textarea { font-family: "DotGothic16", GulimChe, "굴림체", Gulim, monospace !important; font-size: 13px; }
   /* 수사 노트 폴더의 파일들: 크게 · 줄 간격 넓게 */
@@ -896,6 +900,7 @@ html body .w.dlg.susw .body { display: block; padding: 8px 12px 4px; }
 body.suson #balloon { right: 270px; }
 @media (max-width: 560px) { body.suson #balloon { right: 10px; } }
 @media (max-width: 700px) { html body #balloon, html body.suson #balloon { left: 8px; right: 8px; width: auto; padding: 8px 10px; } #balloon .bx { width: 30px; height: 30px; right: 2px; top: 2px; } }   /* 휴대폰: 작업 표시줄 바로 위 낮은 띠 */
+@media (max-width: 700px), (max-height: 500px) { body:has(#smenu.on) #balloon { display: none !important; } }   /* 시작 메뉴를 연 동안에는 아래쪽 항목을 덮지 않게 */
 @media (pointer: coarse), (max-width: 768px) { html body .xbtn, html body .bd2 .tnav button, html body .bd2 .bdn button { min-height: 30px; } html body .bd2 .bdbar { height: 40px; } html body #balloon .bx { min-width: 30px; min-height: 30px; } }   /* 손가락 크기 */
   #bezel { position: fixed; inset: 0; z-index: 99990; pointer-events: none; box-shadow: inset 0 0 0 0 rgba(0, 0, 0, 0); transition: box-shadow 2.4s ease; }
   body.bezeldark #bezel { box-shadow: inset 0 0 0 22px #000, inset 0 0 120px 60px rgba(0, 0, 0, .9); }
@@ -938,6 +943,10 @@ body.suson #balloon { right: 270px; }
   #bye.visit .vend p.real { opacity: 1; animation: none; text-shadow: 0 0 10px #000; }
   /* 엔딩 장면 (해피 · 새드, story): 그림이 위에 펼쳐지고 글은 한 줄씩. 쪽이 바뀌면 글이 사라짐 */
   #bye.end.story { gap: 0; cursor: pointer; overflow: hidden auto; }
+  /* 휴대폰: 긴 엔딩 글이 위아래로 잘리지 않게 — 짧으면 가운데, 길면 맨 위부터 시작해서 글을 따라 내려감 (footLate) */
+  #bye.end.epage { justify-content: flex-start; overflow: hidden auto; overscroll-behavior: contain; }
+  #bye.end.epage > :first-child { margin-top: auto; } #bye.end.epage > :last-child { margin-bottom: auto; } #bye.end.epage > * { flex: none; }
+  @media (max-width: 700px), (max-height: 620px) { #bye.end.epage { padding: 18px 20px; font-size: 15px; line-height: 1.6; } #bye.end.epage b { font-size: 23px; margin-bottom: 10px; } #bye.end.epage p.real { margin-top: 16px; } #bye.end.epage small { margin-top: 14px; } #bye.end.epage .ecol { margin-top: 12px; gap: 6px; } }
   #bye.story .sti { max-height: 0; margin: 0; opacity: 0; overflow: hidden; transition: max-height 1.4s ease, opacity 1.2s ease, margin 1.4s ease; }
   #bye.story .sti.on { max-height: 52vh; margin-bottom: 24px; opacity: 1; }
   #bye.story .fr { position: relative; display: inline-block; line-height: 0; box-shadow: 0 0 48px rgba(0, 0, 0, .9); }
@@ -1196,6 +1205,20 @@ body.suson #balloon { right: 270px; }
   .w .rcv .rci svg, .w .wzi svg { width: 34px; height: 34px; display: block; } .gom .gtime { white-space: nowrap; } .gom .wmute svg { width: 16px; height: 16px; display: block; } svg.garr { width: 11px; height: 12px; vertical-align: -1px; } .w .addr .go svg.garr { width: 10px; height: 10px; display: block; } .bdn li > i svg { width: 15px; height: 15px; display: block; margin: 2px 0 0 -2px; } .bd2 .bdn, .bd2 .bdr { word-break: keep-all; overflow-wrap: break-word; }
   /* 휴대폰: 저장 · 열기 창의 왼쪽 자리 칸을 빼고 미리 보기를 아래로 (이름이 잘리던 것) */
   @media (max-width: 600px) { html body #xfd .xfm { flex-wrap: wrap; } html body #xfd .xfp { display: none; } html body #xfd .xfl { flex: 1 1 100%; min-height: 176px; } html body #xfd .xfv { width: 100%; min-height: 64px; max-height: 132px; overflow: auto; } html body #xfd .xff { padding: 8px 10px 10px; grid-template-columns: auto minmax(0, 1fr) 76px; } html body #xfd .xff select { text-overflow: ellipsis; } }
+  /* 갤럭시 · 안드로이드의 ‘웹페이지 다크 모드’ 가 색을 뒤집지 않게 */
+  :root { color-scheme: only light; }
+  /* 아이폰 · 아이패드만: 16px 보다 작은 글자 칸을 누르면 사파리가 화면을 확대한 채로 두어서, 글자 넣는 칸만 16px (2027-01 기기 점검) */
+  @supports (-webkit-touch-callout: none) { input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button]), textarea:not([readonly]), select, [contenteditable="true"] { font-size: 16px !important; } select { height: auto !important; min-height: 26px; } }
+  /* 가로로 돌린 휴대폰(높이 500px 아래): 줄을 줄여 본문 자리를 넓힘. 인터넷 창은 메뉴 · 상태 줄을 접고 주소 칸을 단추 옆으로 */
+  @media (max-height: 500px) and (orientation: landscape) {
+    html body .w .bar { height: 30px; } html body .w .bar .bb { width: 36px; height: 26px; min-height: 26px; }
+    html body .w[data-k="ie"] > .menu, html body .w[data-k="ie"] > .status { display: none; }
+    html body .w[data-k="ie"] > .tool { padding-right: calc(100% - 262px); overflow: hidden; } html body .w[data-k="ie"] > .addr { position: absolute; left: 262px; right: 6px; top: 34px; border: 0; background: none; box-shadow: none; padding: 0; }
+    html body .w .wamp .wtop { display: none; }
+    html body .bd2 .bdn { margin: 6px 4px 6px 6px; padding: 8px 10px; } html body .bd2 .bdr { margin: 6px; } html body .bd2 .bdbar { display: none; }
+    html body #balloon { max-width: 230px; }
+  }
+  body.wide .w .bar { height: 34px !important; } body.wide .w .bar .bb { width: 42px !important; height: 29px !important; } body.wide .w[data-k="ie"] > .addr { top: 38px !important; }   /* 손가락으로 누를 크기 */
 </style>
 </head>
 <body>
@@ -1311,6 +1334,35 @@ body.suson #balloon { right: 270px; }
   const $ = (s, r = document) => r.querySelector(s);
   const R = (a, b) => a + Math.random() * (b - a);
   const narrow = () => innerWidth < 700;
+  /* 가로로 돌린 휴대폰 (작가 요청 2027-01): 화면을 꽉 채우지 않고 PC 에서 보는 모습으로 — 화면을 세로 430 칸짜리 모니터로 치고, 창은 16:9 크기로 가운데에.
+     안드로이드 전체 화면이나 다른 페이지 안(클로드 링크)에서는 화면 배율이 안 바뀌므로 글자는 그대로 두고 창만 가운데 16:9 로 */
+  let deskStarted = false;
+  const VPM = [...document.querySelectorAll('meta[name=viewport]')], VP0 = VPM.map(m => m.content); let wideOn = false;
+  const turned = () => { const o = screen.orientation && screen.orientation.type; return o ? /^landscape/.test(o) : Math.abs(window.orientation || 0) === 90; };   // 자판이 떠도 안 바뀌는 방향
+  const phoneLand = () => matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 500 && turned();
+  const low = () => !wideOn && innerHeight < 500 && innerWidth > innerHeight;
+  const wideMax = () => Math.round(innerHeight * 16 / 9);
+  function wideFit() {
+    const want = deskStarted && phoneLand(); if (want === wideOn) return; wideOn = want;
+    const a = Math.max(screen.width, screen.height), b = Math.min(screen.width, screen.height), W = Math.round(430 * a / (b * .87));
+    VPM.forEach((m, i) => { m.content = want ? `width=${W}, maximum-scale=${(a / W + .02).toFixed(3)}, viewport-fit=cover` : VP0[i]; });
+    document.body.classList.toggle('wide', want);
+  }
+  /* 기기를 돌리면 열려 있던 창도 새 화면에 맞춤: 세로는 꽉 차게, 가로는 가운데로 */
+  let turnT = 0, turnK = '';
+  function turnFit() {
+    wideFit(); clearTimeout(turnT); turnT = setTimeout(() => {
+      const k = wideOn ? '넓음' : narrow() ? '세로' : low() ? '낮음' : 'PC'; if (k === turnK) return; const first = !turnK; turnK = k; if (first && k === 'PC') return;
+      Object.values(wins).forEach((w, i) => { if (!w || !w.isConnected || w.classList.contains('min')) return;
+        if (w.classList.contains('dlg')) { w.style.left = Math.max(0, (innerWidth - w.offsetWidth) / 2) + 'px'; w.style.top = Math.max(0, (innerHeight - 30 - w.offsetHeight) / 2) + 'px'; return; }
+        if (k === '세로' || k === '낮음') { w.classList.add('max'); return; } if (k !== '넓음') return;
+        const big = w._n, W = Math.min(big ? Math.max(w._w || 0, innerHeight * 1.5) : w._w || 460, innerWidth - 10, wideMax()), H = Math.min(w._h || 320, innerHeight - 34);      // _n: 좁은 세로 화면에서 연 창은 폭이 작게 적혀 있음
+        w.classList.remove('max'); Object.assign(w.style, { width: W + 'px', height: H + 'px', left: Math.max(0, (innerWidth - W) / 2 + i % 4 * 14) + 'px', top: Math.max(0, (innerHeight - 30 - H) / 2) + 'px' }); });
+    }, 260);
+  }
+  addEventListener('resize', turnFit); addEventListener('orientationchange', () => { turnFit(); setTimeout(turnFit, 400); });
+  const finger = () => narrow() || matchMedia('(pointer: coarse)').matches;      // 손가락으로 쓰는 기기(가로로 돌린 휴대폰 · 태블릿 포함)
+  const RCL = () => matchMedia('(pointer: coarse)').matches ? '길게 누르기' : '오른쪽 클릭';
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -1322,13 +1374,18 @@ body.suson #balloon { right: 270px; }
   const VOLS = { sfx: 1, voice: 1, amb: 1, media: 1, web: 1 }, VMUTE = {}; const BUS = {}; let TBUS = 'sfx';
   try { const v = JSON.parse(localStorage.getItem('jesa_vol') || 'null'); if (v) { Object.assign(VOLS, v.vols || {}); Object.assign(VMUTE, v.mute || {}); if (v.mv != null) MV = v.mv; muted = !!v.muted; } } catch (e) {}
   const chV = k => VMUTE[k] ? 0 : VOLS[k];
-  const ac = () => { try { ctx = ctx || new AC(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) {} return ctx; };
+  const ac = () => { try { ctx = ctx || new AC(); if (ctx.state !== 'running') { const r = ctx.resume(); if (r && r.catch) r.catch(() => {}); } } catch (e) {} return ctx; };   // 아이폰은 전화 · 화면 잠금 뒤 'interrupted' 가 됨
   const out = () => { const c = ac(); if (!c) return null; if (!master) { master = c.createGain(); master.gain.value = muted ? 0 : MV; master.connect(c.destination); } return master; };
   const bus = k => { const o = out(); if (!o) return null; if (!BUS[k]) { BUS[k] = ctx.createGain(); BUS[k].gain.value = chV(k); BUS[k].connect(o); } return BUS[k]; };
+  /* 영상 음량. 아이폰 사파리는 video.volume 을 못 바꾸므로(늘 1) 소리를 껐을 때는 muted 로 끔 */
+  const VSET = (() => { try { const v = document.createElement('video'); v.volume = .5; return Math.abs(v.volume - .5) < .01; } catch (e) { return true; } })();
+  const vidVol = (v, x = muted ? 0 : Math.min(1, MV * chV('media'))) => { v.volume = x; if (VSET) return; if (x < .02) { if (!v.muted) { v.muted = true; v.__vm = true; } } else if (v.__vm) { v.__vm = false; v.muted = false; } };
+  /* 아이폰 무음 스위치: 라디오를 켜 둔 동안은 영상처럼 무음이어도 들리게 (사파리 16.4+), 끄면 되돌림 */
+  const sess = t => { try { if (navigator.audioSession && navigator.audioSession.type !== t) navigator.audioSession.type = t; } catch (e) {} };
   const setMaster = () => {
     if (master) master.gain.value = muted ? 0 : MV;
     Object.keys(BUS).forEach(k => { BUS[k].gain.value = chV(k); });
-    document.querySelectorAll('#desk video').forEach(v => { v.volume = muted ? 0 : Math.min(1, MV * chV('media')); });
+    document.querySelectorAll('#desk video').forEach(v => vidVol(v)); Object.values(FILMV).forEach(v => vidVol(v));
     try { toPortal({ jesa: 'vol', v: muted ? 0 : MV * chV('web') }); } catch (e) {}
     try { localStorage.setItem('jesa_vol', JSON.stringify({ vols: VOLS, mute: VMUTE, mv: MV, muted })); } catch (e) {}
     const t = document.getElementById('tvol'); if (t) try { t.innerHTML = pix(muted ? 'mute' : 'sound'); } catch (e) { t.textContent = muted ? '🔇' : '🔊'; }   // (그림표가 아직 없을 때만 글자)
@@ -1344,8 +1401,10 @@ body.suson #balloon { right: 270px; }
   ['click', 'boot', 'noise'].forEach(bytes);
   const loopIt = (s, k) => { s.loop = true; if (LOOP[k]) { s.loopStart = .1; s.loopEnd = .1 + LOOP[k]; } };                                                            // 이음매가 안 들리게 한 주기만 돌림
   /* o: { rate: 높낮이, at: 몇 초 뒤, late: 이만큼(ms) 늦게 준비되면 안 냄, ref: 도중에 줄일 수 있게 ref.g 에 음량을 넣어 줌 } */
+  /* 소리끼리 크기 맞추기: 창 · 메뉴 · 똑딱 소리는 파일이 클릭음보다 9~12dB 작아 안 들렸음 → 여기서 곱함 (소리 파일은 그대로) */
+  const TRIM = { open: 2.6, close: 2.4, min: 2.6, max: 2.7, menu: 1.9, nav: 1.6, tick: 1.9 };
   function play(k, v = .8, ch = 'sfx', o = {}) {
-    const c = ac(), g0 = bus(ch), t0 = performance.now(); if (!c || !g0) return;
+    v *= TRIM[k] || 1; const c = ac(), g0 = bus(ch), t0 = performance.now(); if (!c || !g0) return;
     if (!o.at && t0 - (lastPlay[k] || -99) < 45) return; if (!o.at) lastPlay[k] = t0;                                                                // 같은 소리가 한꺼번에 겹치지 않게
     buf(k).then(b => { const w = (performance.now() - t0) / 1000; if (!b || w > (o.late || 900) / 1000) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; if (o.rate) s.playbackRate.value = o.rate; g.gain.value = v; s.connect(g); g.connect(g0); s.start(c.currentTime + Math.max(0, (o.at || 0) - w)); if (o.ref) o.ref.g = g; });
   }
@@ -1359,7 +1418,9 @@ body.suson #balloon { right: 270px; }
   const chime = () => { [[392, 0], [523, .25], [659, .5], [784, .75], [1046, 1.05]].forEach(([f, t], i) => { tone(f, t, 2.2 - i * .2, 'triangle', .09); tone(f / 2, t, 1.8, 'sine', .05); }); tone(1568, 1.4, 1.6, 'sine', .04); };
   const bye = () => { [[784, 0], [659, .3], [523, .6], [392, .9]].forEach(([f, t]) => tone(f, t, 1.6, 'triangle', .08)); };
   const ding = () => { tone(880, 0, .12, 'square', .07); tone(587, .11, .35, 'square', .07); };
-  document.addEventListener('click', e => { if (e.target.closest('.ic,.mi,.xbtn,.bb,.tbb,#startb,.it,.tool button,.go,.user,.ti2,#smenu .ft button,.xtool button,.ptool button,.tk,.wbot span,.xfp div,.wctl button,tr.r,.tctl button,.gctl button')) play('click', .7); }, true);
+  /* 클릭음: 단추 · 링크 · 탭 · 카드 · 달력 칸처럼 누를 수 있는 것은 모두 (정해 둔 것 + 손 모양 커서가 뜨는 것) */
+  const CLKS = 'button,a,summary,select,label,input[type=checkbox],input[type=radio],[role=button],[role=tab],.vx,.ic,.mi,.xbtn,.bb,.tbb,#startb,.it,.tool button,.go,.user,.ti2,#smenu .ft button,.xtool button,.ptool button,.tk,.wbot span,.xfp div,.wctl button,tr.r,.tctl button,.gctl button';
+  document.addEventListener('click', e => { const t = e.target; if (!t || !t.closest) return; if (t.closest(CLKS) || getComputedStyle(t).cursor === 'pointer') play('click', .7); }, true);
 
   /* ── 1. 모니터 → CD 로딩 → Jesa XP 로딩 → 로그온 ── */
   let skipped = false;
@@ -1637,7 +1698,7 @@ try { const v = JSON.parse(localStorage.getItem('jesa_fz') || 'null'); if (v) { 
     if (wins[key]) { focus(wins[key]); wins[key].classList.remove('min'); return wins[key]; }
     const w = document.createElement('div'); w.className = 'w' + (o.dlg ? ' dlg' : '') + (o.cls ? ' ' + o.cls : ''); w.dataset.k = key;
     const fk = Math.max(1, FZ / 100); if (o.dlg && o.x != null && fk > 1) o.x -= (o.w || 460) * (fk - 1) / 2;                 // 글자를 키웠으면 창도 그만큼 크게
-  const W = Math.min((o.w || 460) * fk, innerWidth - 10), H = Math.min((o.h || 320) * fk, innerHeight - 40);
+  const W = Math.min((o.w || 460) * fk, innerWidth - 10, wideOn && !o.dlg ? wideMax() : 9e9), H = Math.min((o.h || 320) * fk, innerHeight - (wideOn ? 34 : 40)); w._w = (o.w || 460) * fk; w._h = (o.h || 320) * fk; w._n = narrow();
     const n = Object.keys(wins).length;
     w.style.width = W + 'px'; if (!o.dlg) w.style.height = H + 'px';
     w.style.left = Math.max(0, Math.min(innerWidth - W, (o.x ?? (innerWidth - W) / 2) + (o.dlg ? 0 : n * 22 % 120))) + 'px';   // 창 전체(✕ 포함)가 화면 안에
@@ -1648,7 +1709,7 @@ try { const v = JSON.parse(localStorage.getItem('jesa_fz') || 'null'); if (v) { 
     w.close = close;
     $('.x', w).onclick = close;
     if (!o.dlg) { const mx = () => { if (w.classList.contains('max') && !narrow()) { unMax(w); play('min', .6); } else play(w.classList.toggle('max') ? 'max' : 'min', .6); }; $('.mn', w).onclick = () => { w.classList.add('min'); play('min', .6); tbar(); }; $('.mx', w).onclick = mx; $('.bar', w).ondblclick = e => { if (!e.target.closest('.bb')) mx(); }; }
-    if (o.max || (narrow() && !o.dlg)) w.classList.add('max');
+    if (o.max || ((narrow() || low()) && !o.dlg)) w.classList.add('max');
     w.addEventListener('pointerdown', () => focus(w));
     drag(w); if (!o.dlg) resize(w);
     focus(w); if (!o.dlg && deskStarted) play('open', .5); o.init && o.init(w, close);
@@ -1681,6 +1742,35 @@ try { const v = JSON.parse(localStorage.getItem('jesa_fz') || 'null'); if (v) { 
     }, true);
   })();
   
+  /* 아이폰 누르기 보험: 사파리는 손가락을 댄 사이에 누를 수 있는 것이 새로 나타나면 누르기를 '올려 보기' 로 여겨 click 을 안 보냄.
+     손가락을 떼고 0.48초 안에 아무 click 도 안 오면 그 자리를 대신 눌러 줌. 늦게 진짜 click 이 오면 그건 버림. 글 칸 · 영상 · 놀이판(canvas) · 끌기 · 스크롤은 빼고, 아이폰 · 아이패드에서만.
+     길게 누르기(0.55초)는 오른쪽 클릭(contextmenu)으로: 안드로이드는 스스로 보내지만 아이폰은 안 보냄 */
+  (function tapRescue() {
+    if (!(window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none'))) return;
+    const NO = 'input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]), textarea, select, video, audio, iframe, canvas, [contenteditable="true"]';
+    let s = null, wait = 0, late = null, sc = 0, lp = 0; const end = () => { clearTimeout(wait); wait = 0; }, far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) > 12;
+    document.addEventListener('scroll', () => { sc = Date.now(); }, true);
+    addEventListener('touchstart', e => { end(); clearTimeout(lp); const p = e.touches[0]; s = e.touches.length === 1 && !e.defaultPrevented ? { x: p.clientX, y: p.clientY, t: Date.now(), el: e.target } : null;
+      const d = s; if (d && d.el.closest && !d.el.closest('input, textarea, select, iframe, .mgrid, .rcv, .cork')) lp = setTimeout(() => {
+        if (s !== d || Date.now() - sc < 500) return; const ok = !d.el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, view: window, button: 2, clientX: d.x, clientY: d.y }));
+        if (ok) { d.done = true; late = { x: d.x, y: d.y, t: Date.now() + 1500 }; }          // 메뉴가 떴으면 손을 뗄 때 오는 click 은 버림
+      }, 550); }, { passive: true });
+    addEventListener('touchmove', e => { const p = e.touches[0]; if (s && p && far(s, { x: p.clientX, y: p.clientY })) s = null; }, { passive: true });
+    addEventListener('touchcancel', () => { s = null; clearTimeout(lp); }, { passive: true });
+    addEventListener('touchend', e => {
+      clearTimeout(lp); const d = s, now = Date.now(); s = null; if (!d || d.done || e.touches.length || e.defaultPrevented || now - d.t > 450 || now - sc < 150 || !d.el.closest || d.el.closest(NO)) return;
+      end(); wait = setTimeout(() => {
+        wait = 0; if (!d.el.isConnected) return; const h = document.elementFromPoint(d.x, d.y); if (!h || !(h === d.el || h.contains(d.el) || d.el.contains(h))) return;
+        late = { x: d.x, y: d.y, t: Date.now() + 700 }; h.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, detail: 1, clientX: d.x, clientY: d.y }));
+      }, 480);
+    }, { passive: true });
+    addEventListener('mousedown', end, true);
+    document.addEventListener('click', e => {
+      if (s) s.done = true; end();
+      if (e.isTrusted && late && Date.now() < late.t && !far(late, { x: e.clientX, y: e.clientY })) { late = null; e.stopPropagation(); e.preventDefault(); }
+    }, true);
+  })();
+
   function focus(w) { w.style.zIndex = ++z; document.querySelectorAll('.w').forEach(x => x.classList.toggle('off', x !== w)); tbar(); }
   /* 꽉 찬 창을 원래 크기로: 원래 크기도 화면만 하면 조금 줄여서 모서리를 잡아 끌 수 있게 */
 function unMax(w) {
@@ -1721,17 +1811,24 @@ function drag(w) {
     const ok = !!(touch && top && x && typeof top.close === 'function' && x.onclick === top.close);
     b.hidden = !ok; if (!ok) return; const ti = $('.ti', top); b.title = (ti ? ti.textContent : '창') + ' 닫기'; b.setAttribute('aria-label', b.title); b.onclick = () => { if (top.isConnected) top.close(); };
   }
+  /* 작업 표시줄 단추: 있는 단추는 그대로 두고 달라진 것만 고침. 창을 건드릴 때마다 새로 만들면, 아이폰 사파리가
+     ‘손가락을 댄 동안 누를 것이 새로 생겼다’ 고 보고 그 누르기를 click 으로 보내지 않음 → 창 안의 단추가 하나도 안 눌림 (2027-01) */
+  const topWin = () => [...document.querySelectorAll('.w:not(.min)')].sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
   function tbar() {
     setTimeout(tcloseUpd, 0);
-    const t = $('#tbtns'); t.innerHTML = '';
-    const top = [...document.querySelectorAll('.w:not(.min)')].sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
-    Object.entries(wins).forEach(([k, w]) => {
+    const t = $('#tbtns'), top = topWin(), live = new Set();
+    Object.values(wins).forEach(w => {
       if (w.classList.contains('dlg')) return;
-      const b = document.createElement('button'); b.className = 'tbb' + (w === top ? ' on' : '');
-      b._w = w; b.innerHTML = `${$('.ico', w).innerHTML}<span>${$('.ti', w).textContent}</span>`;
-      b.onclick = () => { if (w === top && !w.classList.contains('min')) { w.classList.add('min'); play('min', .6); tbar(); } else { if (w.classList.contains('min')) play('max', .6); w.classList.remove('min'); focus(w); } };
-      t.appendChild(b);
+      let b = w._tb;
+      if (!b) {
+        b = w._tb = document.createElement('button'); b._w = w;
+        b.onclick = () => { if (w === topWin()) { w.classList.add('min'); play('min', .6); tbar(); } else { if (w.classList.contains('min')) play('max', .6); w.classList.remove('min'); focus(w); } };
+      }
+      const c = 'tbb' + (w === top ? ' on' : ''), h = `${$('.ico', w).innerHTML}<span>${$('.ti', w).textContent}</span>`;
+      if (b.className !== c) b.className = c; if (b._h !== h) { b._h = h; b.innerHTML = h; }
+      if (b.parentNode !== t) t.appendChild(b); live.add(b);
     });
+    [...t.children].forEach(b => { if (!live.has(b)) b.remove(); });
   }
   /* 대화 상자: kind = err | info | warn */
   let dn = 0;
@@ -1757,7 +1854,7 @@ function drag(w) {
     body: `<div class="ex">${side ? `<div class="side">${side}</div>` : ''}<div class="main">${items.length ? items.map((it, i) => it.h ? `<div class="exh"><b>${it.h}</b><small>${it.s || ''}</small></div>` : `<div class="it${it.off ? ' off' : ''}" data-i="${i}"${it.off ? ' aria-disabled="true"' : ''}><span class="g">${it.g}</span>${it.n.replace(/_(?=.)/g, '_<wbr>')}${it.s ? `<small>${it.s}</small>` : ''}</div>`).join('') : '<div class="empty">이 폴더는 비어 있습니다.</div>'}</div></div>`,
     foot: `<div class="xstat"><span>${items.filter(x => !x.h).length}개 개체${o.hidden ? ` (숨김 ${o.hidden}개)` : ''}</span><span>${o.size || ''}</span><span>${o.zone || '<i class="ico">🖥️</i> 내 컴퓨터'}</span></div>`,
     init: w => {
-      w.querySelectorAll('.it:not(.off)').forEach(el => { const f = items[+el.dataset.i].a; el.ondblclick = f; el.onclick = e => { if (narrow() || e.detail === 0) f(); }; });
+      w.querySelectorAll('.it:not(.off)').forEach(el => { const f = items[+el.dataset.i].a; el.ondblclick = f; el.onclick = e => { if (finger() || e.detail === 0) f(); }; });
       $('.xfind', w).onclick = () => ACT.find();
       const up = () => { if (o.up) { w.close(); o.up(); } };
       $('.xup', w).onclick = up; $('.xbk', w).onclick = up; if (!o.up) $('.xup', w).disabled = $('.xbk', w).disabled = true;
@@ -1845,12 +1942,22 @@ let balloonAct = null, bt;
   const bQ = []; let bBusy = false;
   function balloon(...a) { bQ.push(a); if (!bBusy) bNext(); }
   function bNext() { const a = bQ.shift(); if (!a) { bBusy = false; return; } bBusy = true; showBalloon(...a); setTimeout(bNext, 2600); }
+  /* 풍선이 제사넷 메신저의 답장 칸 · [보내기] 를 덮으면 비켜 앉음: 휴대폰 세로 = 위쪽 도구 모음 자리, 그 밖 = 메신저 왼쪽 */
+  function budBox() {
+    try { const w = wins.ie, f = portal(), e = f && f.contentDocument.getElementById('bud'); if (!w || !e || !e.offsetHeight || w.classList.contains('min') || topWin() !== w) return null;
+      const q = f.getBoundingClientRect(), r = e.getBoundingClientRect(), x = q.left + f.clientLeft, y = q.top + f.clientTop; return { l: x + r.left, t: y + r.top, r: x + r.right, b: y + r.bottom, f: y }; } catch (e) { return null; }
+  }
+  function balOff(b) {
+    const m = budBox(), on = b.classList.contains('off'); if (!m) { if (on) { b.classList.remove('off'); b.style.left = b.style.right = b.style.top = ''; } return; }
+    if (on) return; const q = b.getBoundingClientRect(); if (q.left >= m.r || q.right <= m.l || q.top >= m.b || q.bottom <= m.t) return;
+    b.classList.add('off'); if (narrow()) { b.style.top = Math.max(4, Math.min(m.t, 136) - b.offsetHeight) + 'px'; b.style.bottom = 'auto'; } else { b.style.right = 'auto'; b.style.left = Math.max(8, m.l - q.width - 8) + 'px'; }
+  }
   function showBalloon(title, msg, act, ms = 7000) {
     const b = $('#balloon'); { const tb = $('b', b), m = /^(\S+)\s+/.exec(title), k = m && E2P[m[1]]; if (k) tb.innerHTML = `<i class="bic">${pix(k)}</i>${esc(title.slice(m[0].length))}`; else tb.textContent = title; } $('#bmsg').textContent = msg; balloonAct = act || null;
-    const cd = wins.cdload; b.style.bottom = '';                       // 휴대폰 · 태블릿: 아래에 붙은 CD 창의 [완료] 를 가리지 않게 그 위로
+    const cd = wins.cdload; b.classList.remove('off'); b.style.bottom = b.style.left = b.style.right = b.style.top = '';                       // 휴대폰 · 태블릿: 아래에 붙은 CD 창의 [완료] 를 가리지 않게 그 위로
     const onTop = () => { const q = cd.getBoundingClientRect(), e = document.elementFromPoint(q.left + q.width / 2, q.top + 18); return !!e && cd.contains(e); };   // 다른 창이 CD 창을 덮고 있으면 비켜 갈 까닭이 없음 (화면 가운데를 덮던 것)
     if (cd && cd.isConnected && cd.pin && (narrow() || matchMedia('(pointer: coarse)').matches) && onTop()) b.style.bottom = Math.max(40, innerHeight - cd.getBoundingClientRect().top + 14) + 'px';
-    b.style.display = 'block'; if (performance.now() - (lastPlay.pin || -9e9) > 900) play('balloon', .6); clearTimeout(bt); bt = setTimeout(() => b.style.display = 'none', ms);
+    b.__at = Date.now(); b.style.display = 'block'; balOff(b); clearInterval(b.__iv); b.__iv = setInterval(() => { if (b.style.display === 'none') clearInterval(b.__iv); else balOff(b); }, 400); if (performance.now() - (lastPlay.pin || -9e9) > 900) play('balloon', .6); clearTimeout(bt); bt = setTimeout(() => b.style.display = 'none', ms);
   }
 
   /* ── 3. 이야기 ──
@@ -1989,7 +2096,8 @@ let balloonAct = null, bt;
     if (!n) return; saveGame(); refreshNotes();
     if (!quiet && v) dNewQ();                                             // 아직 가려진 묶음의 물음은 풍선 없음
   }
-  const dNewQ = () => setTimeout(() => { if (!S.over) balloon('📓 수사 노트 — 마지막 장', '신도들 사이에 새로 도는 말이 있다. 마지막 장에 빈칸이 생겼다.', () => ACT.ded(), 8000); }, 5200);
+  const onNotes = () => !!(wins.board && !wins.board.classList.contains('min') && topWin() === wins.board && bTab === 'notes');   // 마지막 장을 보고 있으면 빈칸이 생기는 것이 바로 보임 (풍선이 [확인]을 덮지 않게)
+  const dNewQ = () => setTimeout(() => { if (!S.over && !onNotes()) balloon('📓 수사 노트 — 마지막 장', '신도들 사이에 새로 도는 말이 있다. 마지막 장에 빈칸이 생겼다.', () => ACT.ded(), 8000); }, 5200);
   const LVN = ['손님 · 일회용 CD', '1단계 · 상차림', '2단계 · 동참인', '3단계 · 제사처인'];
   /* 길잡이가 부를 때만 쓰는 ‘어디를 볼지’ (P8.5: 알아낸 것에는 적지 않음 · 답은 말하지 않음) */
   function nextStep() {
@@ -2112,6 +2220,7 @@ let balloonAct = null, bt;
     if (!vk && (k === 'happy' || k === 'sad')) return story(b, k, t, k === 'happy' ? HAPPY : sadPages(), seen);
     const cut = vk ? null : ENDFILM[k], n0 = cut ? cut.n : 0;       // 앞의 n0 줄은 영상 전에 이미 읽은 글 → 글 화면에서는 바로 보임
     const page = () => {
+      b.classList.add('epage'); b.addEventListener('animationstart', e => { if (b.scrollHeight > b.clientHeight + 4 && e.target.parentNode === b) e.target.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
       const h = document.createElement('b'); h.textContent = t; b.appendChild(h);
       lines.forEach((l, i) => { const p = document.createElement('p'); p.textContent = l || ' '; p.style.animationDelay = (i < n0 ? .2 : .8 + (i - n0) * .9) + 's'; b.appendChild(p); });
       const [rl, col, sm] = endFoot(k, seen), d0 = .8 + (lines.length - n0) * .9;
@@ -2131,7 +2240,7 @@ let balloonAct = null, bt;
     b.classList.add('efilm');
     b.innerHTML = `<div class="efl">${lead.map((l, i) => `<p style="animation-delay:${.3 + i * 1.5}s">${esc(l)}</p>`).join('')}</div><video playsinline preload="auto" aria-label="${esc(cut.x)}"></video><button type="button" class="efskip">건너뛰기 ▶▶</button>`;
     const v = $('video', b); let done = false, went = false, last = -1, idle = 0;
-    v.volume = muted ? 0 : Math.min(1, MV * chV('media')); v.src = cut.src;
+    vidVol(v); v.src = cut.src;
     const finish = () => { if (done) return; done = true; clearTimeout(tm); clearInterval(dog); b.onclick = null; b.classList.add('off');
       setTimeout(() => { v.pause(); v.removeAttribute('src'); v.load(); b.className = 'scr end'; b.innerHTML = ''; next(); }, went ? 700 : 300); };
     const go = () => { if (done) return; went = true; b.classList.add('on'); const p = v.play();
@@ -2150,9 +2259,12 @@ let balloonAct = null, bt;
     function next() {
       clearTimeout(id); st++; at = Date.now();
       if (st === 1) { b.classList.add('lined'); id = setTimeout(next, REAL_HOLD); }
-      else if (st === 2) late(false);
+      else if (st === 2) { late(false); if (b.scrollHeight > b.clientHeight + 4) setTimeout(() => b.scrollTo({ top: b.scrollHeight, behavior: 'smooth' }), 60); }
     }
-    return () => { if (Date.now() - at < 1000) return; if (st < 2) return next(); again3d(); location.reload(); };
+    /* 글을 넘기려고 연달아 누르던 손가락이 엔딩 모음을 보기도 전에 처음으로 돌려보내지 않게: 모음이 나온 뒤에는 손을 잠깐 뗐다가 누른 것만 받음 */
+    let tap = 0; const rush = () => { const n = Date.now(), r = n - at < 1600 || n - tap < 1000; tap = n; return r; };
+    sm.__rush = rush;
+    return () => { if (st < 2) { tap = Date.now(); if (tap - at >= 1000) next(); return; } if (rush()) return; again3d(); location.reload(); };
   }
   /* 엔딩 끝: 현실 연결 한 줄 + 엔딩 모음 (변형은 부모 칸에 작게) + ‘알아낸 것 · 화면을 누르면 처음부터’ */
   function endFoot(k, seen) {
@@ -2162,7 +2274,7 @@ let balloonAct = null, bt;
     const sm = document.createElement('small'); sm.textContent = `찾은 증거 ${evN()} / ${BALL.length} · 화면을 누르면 처음부터`;
     if (Object.keys(slots()).length) {                            // 저장한 게임이 있으면: 처음부터 하지 않고 그 자리로 (작가 승낙 2026-12-27)
       const k = document.createElement('button'); k.type = 'button'; k.className = 'eback'; k.textContent = '저장한 곳에서 다시';
-      k.onclick = e => { e.stopPropagation(); fileDlg('open'); }; sm.prepend(k);
+      k.onclick = e => { e.stopPropagation(); if (sm.__rush && sm.__rush()) return; fileDlg('open'); }; sm.prepend(k);
     }
     return [rl, col, sm];
   }
@@ -2507,7 +2619,7 @@ JESA-TV (476MHz). 놈들 방송국.
   const ACT = {
     ie() {
       if (!S.cd) return dlg('jesa-net', 'jesa-net이 설치되어 있지 않습니다.\nCD를 넣으십시오.', 'warn');
-      win('ie', { t: 'jesa-net : 제사종교 포털 - jesa-net', ico: `<img src="${PIG}" alt="">`, w: 1060, h: 720, max: innerWidth < 1100,
+      win('ie', { t: 'jesa-net : 제사종교 포털 - jesa-net', ico: `<img src="${PIG}" alt="">`, w: 1060, h: 720, max: innerWidth < 1100 && !wideOn,
         menu: ['파일(F)', '편집(E)', '보기(V)', '즐겨찾기(A)', '도구(T)', '도움말(H)'],
         top: `<div class="tool"><button class="bk"><span class="rd b">◀</span>뒤로</button><button class="fw"><span class="rd b">▶</span></button><button class="st"><span class="rd r">✕</span></button><button class="rf"><span class="rd">⟳</span></button><button class="hm"><span class="rd b">⌂</span>홈</button></div>
               <div class="addr"><label>주소(D)</label><input value="http://www-jesa-net/" spellcheck="false" aria-label="주소"><button class="go"><i><svg class="garr" viewBox="0 0 10 10" aria-hidden="true"><path d="M.5 3.6H5V.8L9.5 5 5 9.2V6.4H.5z" fill="currentColor"/></svg></i>이동</button></div>`,
@@ -2648,7 +2760,7 @@ JESA-TV (476MHz). 놈들 방송국.
             const hit = FILES.concat(films().map(([k, f]) => ({ n: f.n, p: f.p || F13, g: '🎞️', a: () => ACT.player(k), x: () => f.x }))).filter(f => (f.n + ' ' + (f.x ? f.x() : '')).toLowerCase().includes(q));
             res.innerHTML = hit.length ? `<table><thead><tr><th>이름</th><th>폴더</th></tr></thead><tbody>${hit.map((f, k) => `<tr class="r" data-k="${k}"><td>${f.g} ${esc(f.n)}</td><td>${esc(f.p)}</td></tr>`).join('')}</tbody></table>`
               : `<div class="msg">‘${esc(q)}’와(과) 일치하는 파일이 없습니다.<br><br>jesa-net에서 찾아보려면 왼쪽 아래 단추를 누르십시오.</div>`;
-            res.querySelectorAll('tr.r').forEach(tr => { const f = hit[+tr.dataset.k]; tr.ondblclick = f.a; tr.onclick = e => { if (narrow() || e.detail === 0) f.a(); }; });
+            res.querySelectorAll('tr.r').forEach(tr => { const f = hit[+tr.dataset.k]; tr.ondblclick = f.a; tr.onclick = e => { if (finger() || e.detail === 0) f.a(); }; });
           };
           $('.fgo', w).onclick = run; i.onkeydown = e => { if (e.isComposing || e.keyCode === 229) return; if (e.key === 'Enter') run(); };
           $('.fnet', w).onclick = () => { const q = i.value.trim(); if (q) searchNet(q); };
@@ -2922,7 +3034,7 @@ JESA-TV (476MHz). 놈들 방송국.
           const f = FILMS[k]; if (!f || !f.when()) return null;
           return { name: f.n, dur: f.dur, film: f.src, draw: () => {}, tick: () => {}, sync: x => { try { fv.currentTime = Math.max(0, Math.min(f.dur - .04, x)); } catch (e) {} } };
         };
-        const filmShow = () => { const on = !!(m && m.film); fv.hidden = !on; cv.hidden = on; if (!on) { fv.pause(); return; } if (fv.getAttribute('src') !== m.film) { fv.src = m.film; fv.load(); } fv.volume = muted ? 0 : Math.min(1, MV * chV('media')); };
+        const filmShow = () => { const on = !!(m && m.film); fv.hidden = !on; cv.hidden = on; if (!on) { fv.pause(); return; } if (fv.getAttribute('src') !== m.film) { fv.src = m.film; fv.load(); } vidVol(fv); };
         const look = () => { clearTimeout(lookT); lookT = setTimeout(() => { if (!m || !m.rec || playing || !wins.wmp || S.over) return; const fresh = spot(sched(m.rec.ch, m.rec.a + t, m.rec), true).filter(k => CLUES[k] && !S.found.includes(k)); if (fresh.length) found(fresh); }, 450); };
         const draw = () => m ? m.draw(t, !playing) : drawIdle(cx, cv.width, cv.height);
         const showTime = () => { tm.textContent = m ? `${fmt(t)} / ${fmt(m.dur)}` : '00:00 / 00:00'; };
@@ -3077,11 +3189,12 @@ JESA-TV (476MHz). 놈들 방송국.
   function playFilm(v) {
     const p = v.play(); if (!p || !p.catch) return;
     p.catch(e => { if (!e || e.name !== 'NotAllowedError' || v.muted) return; v.muted = true; v.play().catch(() => {});              // 소리 있는 자동 재생이 막힌 브라우저: 우선 소리 없이 → 다음에 화면을 누르면 소리
-      document.addEventListener('pointerdown', () => { v.muted = false; }, { once: true, capture: true }); });
+      const un = () => { ['touchend', 'click', 'keydown'].forEach(t => document.removeEventListener(t, un, true)); if (v.__vm) return; v.muted = false; if (!v.paused) v.play().catch(() => {}); };
+      ['touchend', 'click', 'keydown'].forEach(t => document.addEventListener(t, un, true)); });   // (아이폰은 손가락을 뗄 때부터 '사용자가 누름' 으로 침)
   }
   function filmFrame(c, src, t, o) {
     const live = (o.mode || 'live') === 'live', v = filmEl(src, live), now = performance.now(), fresh = now - (v.__at || 0) > 1000 || t < (v.__t || 0) - 1;   // fresh: 막 틀었거나 처음으로 돌아감
-    if (fresh) v.__has = false; v.__at = now; v.__t = t; v.volume = muted ? 0 : Math.min(1, MV * chV('media'));
+    if (fresh) v.__has = false; v.__at = now; v.__t = t; vidVol(v);
     const end = (v.duration || 1e9) - .05, to = Math.min(t, end), gap = to - v.currentTime;
     if (o.mode === 'pause') { if (!v.paused) v.pause(); if (!v.seeking && Math.abs(gap) > .04) v.currentTime = to; }
     else if (v.readyState >= 1) {
@@ -3436,7 +3549,9 @@ JESA-TV (476MHz). 놈들 방송국.
       body: `<div class="cdl"><div class="row"><span class="cdi"><img src="${PIG}" alt="제사넷 — 한쪽 날개 달린 돼지"></span><p class="m9">불러오는 중...</p></div><div class="p9"><i></i></div><p class="h9"></p><div class="btns">${replay() ? '<button class="xbtn sk9" title="엔딩을 본 뒤에는 CD 읽기를 건너뛸 수 있습니다">건너뛰기 ▶▶</button>' : ''}<button class="xbtn ok9" disabled>완료</button><button class="xbtn no9">취소</button></div></div>`,
       init: (w, close) => {
         const m = $('.m9', w), bar = $('.p9 i', w), ok = $('.ok9', w), hint = $('.h9', w); let msg = '불러오는 중...', nt = 0, shown = 0, done = false;
-        const nope = () => { m.textContent = '취소할 수 없습니다.\n조상님이 기다리십니다.'; ding(); clearTimeout(nt); nt = setTimeout(() => m.textContent = msg, 1700); };
+        const nope = () => { m.textContent = '취소할 수 없습니다.\n조상님이 기다리십니다.'; ding(); clearTimeout(nt); nt = setTimeout(() => m.textContent = msg, 1700);
+          hint.classList.remove('hey'); void hint.offsetWidth; hint.classList.add('hey'); };               // 안 닫히는 대신 무엇을 하면 되는지 (아래 줄이 깜박임)
+        hint.onclick = e => { if (e.target.closest('.h9go')) ACT.noteDir(); };
         $('.no9', w).onclick = nope; $('.x', w).onclick = nope;
         ok.onclick = () => { close(); cdReady(); };
         const sk = $('.sk9', w); if (sk) sk.onclick = () => { cdFade(cdSnd.in.g, .8); cdStop(.8); close(); cdReady(); };   // 다시 하는 판: 오빠 파일 넷을 안 열어도 바로
@@ -3452,7 +3567,7 @@ JESA-TV (476MHz). 놈들 방송국.
           cdTurn(); step();
           msg = k >= START_N ? '다 읽어 갑니다...' : '읽는 중... (오빠 컴퓨터가 느리다)'; m.textContent = msg;
           const ck = ks => ks.map(x => `${startDone(x) ? '☑' : '☐'} ${START[x]}`).join(' · ');
-          hint.innerHTML = k >= START_N ? '' : `기다리는 동안 오빠 컴퓨터를 둘러보자 <b>${k} / ${START_N}</b><small><i class="ico">${pix('notedir')}</i> 제사교 관련 일지: ${ck(['note', 'oppa', 'diary', 'idphoto'])} <i>(+ 주의할 것)</i></small>`;
+          hint.innerHTML = k >= START_N ? '' : `기다리는 동안 오빠 컴퓨터를 둘러보자 <b>${k} / ${START_N}</b><small><span class="h9go" role="button" tabindex="0"><i class="ico">${pix('notedir')}</i> 제사교 관련 일지</span>: ${ck(['note', 'oppa', 'diary', 'idphoto'])} <i>(+ 주의할 것)</i></small>`;
           pin();
         };
         const finish = () => { if (done) return; done = true; setTimeout(() => { msg = '제사넷이 드리는 이 CD는\n한 번만 쓰실 수 있습니다.'; clearTimeout(nt); m.textContent = msg; hint.innerHTML = ''; bar.style.width = '100%'; ok.disabled = false; if (wins.cdload) { focus(wins.cdload); wins.cdload.classList.remove('min'); w.pin(); } cdFade(cdSnd.in.g, .25); cdStop(.25); play('eject', .8); play('alarm', .6, 'sfx', { at: .9 }); balloon('💿 제사넷 CD', 'CD를 다 읽었습니다. [완료]를 누르세요.', () => { if (wins.cdload) focus(wins.cdload); }, 9000); }, 450); };
@@ -3504,7 +3619,7 @@ JESA-TV (476MHz). 놈들 방송국.
       case 'chat': clue('watch'); break;
       case 'dmwait': { const n = String(d.nick || '').slice(0, 12); if (n && !S.closed && !waitRun) dmBalloon(n); break; }   // 다른 창을 보는 동안 온 쪽지
       case 'clip': CLIP = String(d.text || '').slice(0, 300); break;
-      case 'act': lastAct = Date.now(); break;                                       // jesa-net 안에서 누르고 읽는 것도 ‘하고 있음’
+      case 'act': lastAct = Date.now(); { const b = $('#balloon'); if (d.tap && b.style.display === 'block' && Date.now() - (b.__at || 0) >= 3000) b.style.display = 'none'; } break;                                       // jesa-net 안에서 누르고 읽는 것도 ‘하고 있음’
       case 'rep': if (d.state === 9) { S.repGone = true; if (S.repGoneAt == null) S.repGoneAt = gT; S.last = Date.now(); saveGame(); } break;   // 흰고무신 처분
       case 'read': (Array.isArray(d.list) ? d.list : []).slice(0, 400).forEach(p => p && readPost(p, !!d.old)); break;   // 읽은 글 → 사건 달력
       case 'rstdata': if (rstWait) rstWait(d); break;
@@ -3667,7 +3782,7 @@ JESA-TV (476MHz). 놈들 방송국.
     return rvBuf(u).then(b => { const A = RA; if (!A) throw new Error('radio off'); rvStop(); const s = A.c.createBufferSource(), g = A.c.createGain(); s.buffer = b; g.gain.value = .95; s.connect(g); g.connect(A.sg); s.start(); rvSrc = s; s.onended = () => { if (rvSrc === s) rvSrc = null; }; return b.duration; });
   }
   function radioAudio() {
-    const c = ac(), o = bus('media'); if (!c || !o) return null;
+    const c = ac(), o = bus('media'); if (!c || !o) return null; sess('playback');
     if (RA && RA.c === c) return RA;
     const nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const ns = c.createBufferSource(), bp = c.createBiquadFilter(), ng = c.createGain(), sg = c.createGain(), dk = c.createGain();   // dk: 저절로 켜진 TV 가 나오는 동안 라디오를 낮춤
@@ -3702,7 +3817,7 @@ JESA-TV (476MHz). 놈들 방송국.
         <label class="wcap wtun"><span>주파수 조절</span><span class="wseek"><input class="rtune" type="range" min="875" max="1080" step="1" value="${Math.round(f0 * 10)}" aria-label="주파수 조절"><i class="rneedle" hidden></i></span></label>
         <div class="wctl"><button class="wb wbig rdn10" title="1.0 내림">|◀◀</button><button class="wb wbig rdn" title="0.1 내림">◀</button><button class="wb wbig rmute" title="소리 끄기/켜기">■</button><button class="wb wbig rup" title="0.1 올림">▶</button><button class="wb wbig rup10" title="1.0 올림">▶▶|</button>
           <span class="whint">잡음이 줄어드는 곳에 방송이 있습니다.</span></div></div>`,
-      onclose: () => { rvTok++; hush(); if (RA) { RA.ng.gain.value = 0; RA.sg.gain.value = 0; bedFor(null); } clearTimeout(rT); rCur = null; },
+      onclose: () => { rvTok++; hush(); sess('auto'); if (RA) { RA.ng.gain.value = 0; RA.sg.gain.value = 0; bedFor(null); } clearTimeout(rT); rCur = null; },
       init: w => {
         const tune = $('.rtune', w), fr = $('.rfreq', w), sub = $('.rsub', w), nm = $('.rname', w), ndl = $('.rneedle', w), bars = [...w.querySelectorAll('.rmeter i')], art = $('.wart', w), ax = art.getContext('2d');
         radioAudio();
@@ -3889,7 +4004,7 @@ Y —·——    Z ——··
     'boss|hold': '사장은 그 사람을 처분하지 않고 2호 자리에 앉혔다. 용서한 게 아니라, 도망가지 못하게 곁에 묶어 둔 거다.',
     'meta|msgoff': '관리자는 누가 누구에게 쪽지를 보냈는지만 볼 수 있다. 내용은 못 보게 막아 둔 사람이 2호다. 왜 막았을까.',
     'echo|watch': '2호는 오빠 컴퓨터가 접속한 걸 알아보고 먼저 쪽지를 보냈다. 그리고 오빠가 하던 말을 똑같이 했다.',
-    get 'morse|porco'() { return '101.3에서 되풀이되는 모스를 풀면 PORCO — 포르코, 사장 이름이다. 그 뒤에 붙은 SOS는 살려 달라는 신호다. ' + (S.found.includes('radio_oppa') || S.found.includes('oppa_where') || dSolved(3) ? '올라간 사람들이 치고 있다.' : '누가 치고 있을까.'); },   // 보내는 쪽 = 창고 지하의 올라간 사람들 (사용자 결정 2027-01). 그 사람들이 갇혀 있다는 단서를 얻기 전에는 물음으로 둠
+    get 'morse|porco'() { return '101.3에서 되풀이되는 모스를 풀면 PORCO — 포르코, 사장 이름이다. 그 뒤에 붙은 SOS는 살려 달라는 신호다. ' + (S.found.includes('radio_oppa') || S.found.includes('oppa_where') || dSolved(3) ? '올라간 사람들이 치고 있다.' : '누가 치고 있을까.') + (S.found.includes('oppa_where') ? ' 창고 지하에 버려둔 사장의 옛 마이크는 말은 안 나가고 스위치 소리만 난다. 그래서 돼지머리 바닥에 찍힌 이름을 치고 또 친다.' : ''); },   // 보내는 쪽 = 창고 지하의 올라간 사람들 (사용자 결정 2027-01). 그 사람들이 갇혀 있다는 단서를 얻기 전에는 물음으로 둠. 보내는 방법 = 사장이 가게 때 쓰던 무선 마이크(101.3, 옛 홈페이지) · 지하에 버려둠, 고장 나 스위치 소리만(배부름 방 배정표) · 이름은 모형 바닥에 찍힘(옛 홈페이지) · 건전지는 못 쓰는 돼지머리 것
     'oppa|plane': '내가 오빠 가방에 달아 준 빨간 종이비행기다. 그게 왜 커튼 뒤 마이크 줄에 걸려 있을까.'
   };
   /* 이은 실이 가는 물음 (마지막 장): 실마다 하나. q3(무엇으로 되어 있을까)은 사진만 봐도 열려서 실이 없음 */
@@ -4020,7 +4135,7 @@ Y —·——    Z ——··
     if (!waitOK() || waitRun) return; if (wins.waitw) return focus(wins.waitw);
     const W = Math.min(380, innerWidth - 16), f = fuelLeft(), m = toMid();
     win('waitw', { dlg: 1, t: '자정까지', ico: '🌙', w: W, x: (innerWidth - W) / 2, y: Math.max(10, innerHeight / 2 - 200), cls: 'genw waitw',
-      body: `<p class="ptx">답장은 보냈다. 이제 자정을 기다리는 수밖에 없다.</p><div class="gbat">${battHTML(f)}</div><p class="psub">자정까지 ${fmtHM(m)} · 남은 연료 ${fmtHM(f)}</p>${f < m ? '<p class="pwarn">연료가 자정까지 못 버틸 것 같다.</p>' : ''}<div class="btns"><button class="xbtn wgo">불 끄고 기다리기</button><button class="xbtn wno">조금 더 둘러보기</button></div>`,
+      body: `<p class="ptx">답장은 보냈다. 이제 자정을 기다리는 수밖에 없다.</p><div class="gbat">${battHTML(f)}</div><p class="psub">자정까지 ${fmtHM(m)} · 남은 연료 ${fmtHM(f)}</p>${f < m ? '<p class="pwarn">연료가 자정까지 못 버틸 것 같다.<br>기본 게임에서 한 판 이기면 얼마 동안 천천히 닳는다.</p>' : ''}<div class="btns"><button class="xbtn wgo">불 끄고 기다리기</button><button class="xbtn wno">조금 더 둘러보기</button></div>`,
       init: (w, close) => {
         $('.wgo', w).onclick = () => { close(); waitMid(); };
         $('.wno', w).onclick = () => { close(); balloon('🌙 자정까지', '기다릴 때는 시작 › ‘불 끄고 기다리기’.', null, 7000); };
@@ -4394,7 +4509,10 @@ Y —·——    Z ——··
     return win(key, { t: o.t, ico: o.ico, w: o.w, h: o.h, x: o.x, y: o.y, cls: 'gmw ' + o.cls, menu: ['게임(G)', '도움말(H)'], body: o.body, onclose: () => { document.removeEventListener('keydown', keys); o.stop(); },
       init: w => { $('.bar', w).ondblclick = null; w.gmenu = n => n[0] === '게' ? [...o.menu(), null, ['끝내기(X)', () => w.close()]] : [['게임 방법(H)\u2003F1', o.help], ['시스템 안내(R)...', () => rulesWin()], null, [`${o.t} 정보(A)`, () => aboutXP(o.t)]]; o.init(w); gmFit(w); } });
   }
-  function gmFit(w) { if (w.classList.contains('max')) return; w.style.width = w.style.height = 'auto'; w.style.left = Math.max(0, Math.min(innerWidth - w.offsetWidth - 2, w.offsetLeft)) + 'px'; w.style.top = Math.max(0, Math.min(innerHeight - 32 - w.offsetHeight, w.offsetTop)) + 'px'; }
+  function gmFit(w) {
+    const bd = $('.body', w); bd.style.zoom = ''; if (w.classList.contains('max')) { if (low()) bd.style.overflow = 'auto'; return; } w.style.width = w.style.height = 'auto';
+    const room = innerHeight - 34, over = Math.max(w.offsetHeight - room, bd.scrollHeight - bd.clientHeight); if (over > 0 && innerHeight < 620) { const bh = Math.max(bd.scrollHeight, bd.offsetHeight); bd.style.zoom = Math.max(.55, Math.floor((bh - over - 2) / bh * 100) / 100); }      // 낮은 화면(가로로 돌린 휴대폰): 판 전체가 보이게 줄임
+    w.style.left = Math.max(0, Math.min(innerWidth - w.offsetWidth - 2, w.offsetLeft)) + 'px'; w.style.top = Math.max(0, Math.min(innerHeight - 32 - w.offsetHeight, w.offsetTop)) + 'px'; }
   const shuf = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   /* ── 통조림 찾기: 초급 9×9(10) · 중급 16×16(40). 첫 칸과 그 둘레에는 통조림이 없음 · 숫자를 누르면 둘레 열기 · 오른쪽 클릭이나 길게 누르기 = 깃발 ── */
@@ -4500,9 +4618,9 @@ Y —·——    Z ——··
     function paint() { each((r, c) => { const b = q('.sgrid').children[(r - 1) * C + c - 1], t = G[r][c]; b.className = 'sc' + (t < 0 ? ' no' : '') + (same(sel, r, c) ? ' sel' : '') + (hint && (same(hint[0], r, c) || same(hint[1], r, c)) ? ' hint' : ''); if (b.dataset.t !== String(t)) { b.dataset.t = t; b.innerHTML = t < 0 ? '' : TILE[t][1]; b.title = t < 0 ? '' : TILE[t][0]; } b.disabled = t < 0; }); hud(); }
     function hud() { q('.srem').textContent = `${rem} / ${all}`; q('.stm').textContent = mmss(sec); q('.sscr').textContent = score; const n = Math.ceil(rem / all * 10); [...q('.sbar').children].forEach((b, i) => { b.className = i < n ? n <= 3 ? 'am' : 'on' : ''; }); q('.shin').textContent = `힌트 (${hints})`; q('.shin').disabled = !hints || !rem; q('.smix').textContent = `섞기 (${mixes})`; q('.smix').disabled = !mixes || !rem; q('.spau').disabled = !rem; }
     function fresh() {
-      clearInterval(tm); clearTimeout(to); [R, C] = lv === 'beg' ? [6, 8] : [6, 12]; const nr = narrow(); if (nr) [R, C] = [C, R]; all = rem = R * C; score = sec = 0; hints = 3; mixes = 2; sel = hint = null; busy = false; pause(false);
+      clearInterval(tm); clearTimeout(to); [R, C] = lv === 'beg' ? [6, 8] : [6, 12]; const nr = narrow(), lh = !nr && innerHeight < 620; if (nr) [R, C] = [C, R]; if (lh) [R, C] = [4, R * C / 4];       /* 낮은 화면은 가로로 긴 판 */ all = rem = R * C; score = sec = 0; hints = 3; mixes = 2; sel = hint = null; busy = false; pause(false);
       const deck = shuf(Array.from({ length: all }, (_, i) => i % TILE.length)); G = Array.from({ length: R + 2 }, () => Array(C + 2).fill(-1)); each((r, c) => { G[r][c] = deck.pop(); }); fair();
-      let W = lv === 'beg' ? 42 : 38; if (nr) W = Math.min(46, Math.floor((innerWidth - 50) / C) - 3, Math.floor(((innerHeight - 282) / R - 3) / 1.28)); const g = q('.sgrid'); g.style.gridTemplateColumns = `repeat(${C}, ${W}px)`; g.style.setProperty('--tw', W + 'px'); g.style.setProperty('--th', Math.round(W * 1.28) + 'px');
+      let W = lv === 'beg' ? 42 : 38; if (nr) W = Math.min(46, Math.floor((innerWidth - 50) / C) - 3, Math.floor(((innerHeight - 282) / R - 3) / 1.28)); if (lh) W = Math.min(W, Math.floor(((innerHeight - 216) / R - 3) / 1.28), Math.floor((innerWidth - 70) / C) - 3); const g = q('.sgrid'); g.style.gridTemplateColumns = `repeat(${C}, ${W}px)`; g.style.setProperty('--tw', W + 'px'); g.style.setProperty('--th', Math.round(W * 1.28) + 'px');
       g.innerHTML = Array.from({ length: all }, (_, i) => `<button class="sc" data-r="${Math.floor(i / C) + 1}" data-c="${i % C + 1}"></button>`).join(''); q('.spath').innerHTML = ''; tell(); paint(); gmFit(w);
       tm = setInterval(() => { if (!stop && rem && !S.standby && !document.hidden) { sec++; q('.stm').textContent = mmss(sec); } }, 1000);
     }
@@ -4551,7 +4669,7 @@ Y —·——    Z ——··
   }
   const loadSave = () => { if (SHUT) return null; try { const d = JSON.parse(localStorage.getItem(SAVEK) || 'null'); return d && d.v === 2 && d.S ? d : null; } catch (e) { return null; } };
   const dropSave = () => { try { localStorage.removeItem(SAVEK); } catch (e) {} };
-  setInterval(saveGame, 10000); addEventListener('pagehide', saveGame);
+  setInterval(saveGame, 10000); addEventListener('pagehide', saveGame); document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame(); });   // 휴대폰은 앱을 바꾼 뒤 그대로 닫히면 pagehide 가 안 옴
   let resumeData = null;
   function restoreGame() {                                        // 이어하기: 저장한 상태로 바탕 화면을 다시 꾸밈
     const d = resumeData; if (!d) return;
@@ -4657,12 +4775,19 @@ Y —·——    Z ——··
   ACT.opengame = () => fileDlg('open');
   addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S' || e.code === 'KeyS') && deskStarted && !S.over) { e.preventDefault(); fileDlg('save'); } });
 
+  /* 저절로 뜨는 창(지문 · 갈림길)이 빠르게 누르던 손가락을 가로채지 않게: 뜬 뒤 0.7초는 단추가 안 먹고, 그 사이 또 누르면 그만큼 더 기다림(길어도 3초) */
+  function guard(w) {
+    const t0 = Date.now(); let t = t0 + 700; const EV = ['touchstart', 'pointerdown', 'mousedown', 'mouseup', 'click', 'keydown'];
+    const stop = e => { const n = Date.now(); if (n > t) { EV.forEach(v => w.removeEventListener(v, stop, true)); return; } if (!e.isTrusted) return; e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); if (e.type === 'touchstart' || e.type === 'pointerdown') t = Math.min(t0 + 3000, Math.max(t, n + 600)); };
+    EV.forEach(v => w.addEventListener(v, stop, { capture: true, passive: false }));
+  }
   /* 지문 창: 쪽 단위로 글이 타자기처럼 · [계속 ▶] (Enter) · [저장(S)...]. opt.last = 마지막 쪽 단추에 적을 말 */
   function narr(pages, cb, opt = {}) {
-    if (S.over) return; let i = 0, typing = null, full = '';
+    if (S.over) return; if (wins.narr || wins.fork) { setTimeout(() => narr(pages, cb, opt), 700); return; }   // 다른 지문 · 갈림길이 떠 있으면 그것이 닫힌 뒤에 (겹쳐서 사라지지 않게)
+    let i = 0, typing = null, full = '';
     const W = Math.min(440, innerWidth - 20);
     document.body.classList.add('fate');
-    const w = win('narr', { dlg: 1, t: opt.t || '지문', ico: '📜', w: W, x: (innerWidth - W) / 2, y: Math.max(20, innerHeight / 2 - 150), cls: 'narrw',
+    const w = win('narr', { dlg: 1, t: opt.t || '지문', ico: '📜', w: W, x: (innerWidth - W) / 2, y: Math.max(20, innerHeight / 2 - 150), cls: 'narrw', onclose: () => document.body.classList.remove('fate'),
       body: `<div class="nar"><p class="narp"></p><div class="narx"></div><div class="btns"><button class="xbtn nsave">저장(S)...</button><span class="sp"></span><span class="narn"></span><button class="xbtn nnext">계속 ▶</button></div></div>`,
       init: (w, close) => {
         const tx = $('.narx', w), pg = $('.narn', w);
@@ -4672,7 +4797,7 @@ Y —·——    Z ——··
         $('.nnext', w).onclick = next; $('.nsave', w).onclick = () => fileDlg('save');
         w.querySelector('.bb.x').onclick = next;
         w.tabIndex = -1; w.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } }); setTimeout(() => $('.nnext', w).focus(), 40);
-        show();
+        guard(w); show();
       } });
     return w;
   }
@@ -4681,7 +4806,7 @@ Y —·——    Z ——··
     if (S.over) return; let pickI = -1, step = 0;
     const W = Math.min(560, innerWidth - 16);
     document.body.classList.add('fate');
-    win('fork', { dlg: 1, t: o.t, ico: '🔀', w: W, x: (innerWidth - W) / 2, y: Math.max(16, innerHeight / 2 - 210), cls: 'forkw',
+    win('fork', { dlg: 1, t: o.t, ico: '🔀', w: W, x: (innerWidth - W) / 2, y: Math.max(16, innerHeight / 2 - 210), cls: 'forkw', onclose: () => document.body.classList.remove('fate'),
       body: `<div class="wz"><div class="wzh"><div><b class="wzt"></b><p class="wzs"></p></div><span class="wzi">${o.icon || '🔀'}</span></div><div class="wzb"></div>
         <div class="wzf"><button class="xbtn fsave">저장(S)...</button><span class="sp"></span><button class="xbtn fback">&lt; 뒤로(B)</button><button class="xbtn fnext">다음(N) &gt;</button><button class="xbtn fcan">${o.cancel ? '취소' : '취소'}</button></div></div>`,
       init: (w, close) => {
@@ -4704,7 +4829,7 @@ Y —·——    Z ——··
         can.onclick = () => { if (o.cancel) done(null); else xpMsg(o.t, '지금은 피할 수 없습니다.', 'warn'); };
         w.querySelector('.bb.x').onclick = () => can.onclick();
         $('.fsave', w).onclick = () => fileDlg('save');
-        paint(); setTimeout(() => { const r = body.querySelector('input'); r && r.focus(); }, 40);
+        guard(w); paint(); setTimeout(() => { const r = body.querySelector('input'); r && r.focus(); }, 40);
       } });
   }
 
@@ -4833,7 +4958,7 @@ Y —·——    Z ——··
         <div class="bdm" role="tablist">${BTABS.map(([k, l]) => `<button role="tab" class="btab${bTab === k ? ' on' : ''}" data-t="${k}" aria-selected="${bTab === k}">${l}</button>`).join('')}</div>
         ${SHUT ? '' : `<button class="bpg" title="지금 필요한 것 보기">${stgHtml()}</button>`}
         <div class="bdb"></div><div class="bds"></div></div>
-      <div class="bdbar"><span>ESC 키를 누르면 보드를 닫습니다.</span>${bTab === 'board' ? '<span class="tnav"><button class="tprev">&lt;&lt;</button><button class="tidx">목차</button><button class="tnext">&gt;&gt;</button></span>' : ''}</div></div>`;
+      <div class="bdbar"><span>${finger() ? '창 위쪽의 ✕ 를 누르면' : 'ESC 키를 누르면'} 보드를 닫습니다.</span>${bTab === 'board' ? '<span class="tnav"><button class="tprev">&lt;&lt;</button><button class="tidx">목차</button><button class="tnext">&gt;&gt;</button></span>' : ''}</div></div>`;
   }
   /* 빨간 실 (P8.3): 저절로 이어지지 않음. 플레이어가 이은 실만 S.links ('a|b') 에 남음 */
   const pkey = (a, b) => [a, b].sort().join('|');
@@ -5049,7 +5174,7 @@ Y —·——    Z ——··
     try { const s = window.speechSynthesis; if (s) on ? s.pause() : s.resume(); } catch (e) {}
     if (!on) setMaster();
     if (master && ctx) { const g = master.gain, t = ctx.currentTime, v = g.value; g.cancelScheduledValues(t); g.setValueAtTime(on ? v : 0, t); g.linearRampToValueAtTime(on || muted ? 0 : MV, t + (on ? .12 : 1.6)); }
-    if (on) { document.querySelectorAll('#desk video').forEach(v => { v.volume = 0; }); toPortal({ jesa: 'vol', v: 0 }); }
+    if (on) { document.querySelectorAll('#desk video').forEach(v => vidVol(v, 0)); Object.values(FILMV).forEach(v => vidVol(v, 0)); toPortal({ jesa: 'vol', v: 0 }); }
   }
   function quietNote(after) {
     if ($('#quiet')) return; const memo = twoMemo(), o = document.createElement('div'); o.id = 'quiet'; o.tabIndex = -1; o.setAttribute('role', 'dialog'); o.setAttribute('aria-live', 'assertive'); o.setAttribute('aria-label', '정적');
@@ -5325,7 +5450,7 @@ function wizPatch(from) {
             const iv = setInterval(() => { p = Math.min(100, p + R(6, 14)); bar.style.width = p + '%'; m.textContent = L[Math.min(2, Math.floor(p / 34))]; if (Math.random() < .25) play('hdd', .6);
               if (p < 100) return; clearInterval(iv); m.textContent = '설치를 마쳤습니다.'; go.textContent = '마침'; go.disabled = false; $('.sno', w).hidden = true;
               go.onclick = () => { close(); S.recov = true; delIcon('recovset'); S.last = Date.now(); addIcon(['recov', '♻️', '되살리기.exe'], true); play('alarm', .4); droneSet();
-                balloon('♻️ 되살리기.exe', '흰고무신이 오빠에게 줬던 그 프로그램. jesa-net의 지워진 글을 오른쪽 클릭 → [링크 주소 복사] → 여기에 붙여넣기.', () => ACT.recov(), 12000);
+                balloon('♻️ 되살리기.exe', `흰고무신이 오빠에게 줬던 그 프로그램. jesa-net의 지워진 글을 ${RCL()} → [링크 주소 복사] → 여기에 붙여넣기.`, () => ACT.recov(), 12000);
                 if (!S.diaryFull) balloon('📝 일기.txt', '오빠 일기 뒷부분은 파일이 손상돼 있었다. 이걸로 되살릴 수 있을지도 모른다.', () => ACT.recov('C:\\제사교 관련 일지\\일기.txt'), 12000);
                 if (wins.diary) { const o = wins.diary, L = o.style.left, T = o.style.top; o.close(); ACT.diary(); if (wins.diary) { wins.diary.style.left = L; wins.diary.style.top = T; } }   // 손상된 곳에 [되살리기로 복구] 단추가 생김
                 saveGame(); }; }, 260); };
@@ -5337,7 +5462,7 @@ function wizPatch(from) {
     win('recov', { t: '되살리기 2.1 — 삭제 캐시 복구', ico: '♻️', w: Math.min(560, innerWidth - 12), h: Math.min(600, deskH() - 12), onclose: () => setTimeout(planeTuck, 0), menu: ['파일(F)', '편집(E)', '도구(T)', '도움말(H)'],
       body: `<div class="rcv"><div class="rch"><span class="rci">${pix('recover')}</span><div><b>되살리기 2.1</b><small>Cache Undeleter · 등록 사용자: 폐허일보 사진부 (흰고무신)</small></div></div>
         <fieldset><legend>1. 캐시 주소</legend><div class="rcrow"><input class="rcu" spellcheck="false" autocomplete="off" placeholder="http://www-jesa-net/cache/view.php?no=...&del=..."><button class="xbtn rcp">붙여넣기(P)</button></div>
-          <p class="rcm">jesa-net 게시판에서 ‘삭제된 게시글’을 오른쪽 클릭 → [링크 주소 복사] 한 다음 붙여넣으십시오.<br>이 컴퓨터의 손상된 파일은 경로를 넣으십시오. 예) C:\\제사교 관련 일지\\일기.txt</p></fieldset>
+          <p class="rcm">jesa-net 게시판에서 ‘삭제된 게시글’을 ${RCL()} → [링크 주소 복사] 한 다음 붙여넣으십시오.<br>이 컴퓨터의 손상된 파일은 경로를 넣으십시오. 예) C:\\제사교 관련 일지\\일기.txt</p></fieldset>
         <fieldset><legend>2. 복구</legend><div class="rcrow"><button class="xbtn rcgo">복구 시작(R)</button><div class="rcbar"><i></i><span></span></div></div><pre class="rclog" aria-live="polite">대기 중.</pre></fieldset>
         <div class="rcout" hidden></div></div>`,
       init: w => {
@@ -5384,7 +5509,7 @@ function wizPatch(from) {
             log.textContent += '\n\n복구 완료.'; play('alarm', .4);
             outB.hidden = false; outB.innerHTML = (/삭제 사유/.test(String(data.html || '')) ? '' : `<p class="rch2">♻ 되살린 글 · 삭제 사유: ${esc(data.why || '-')}</p>`) + String(data.html || ''); outB.scrollTop = 0; rcFit(w);
             outB.querySelectorAll('img').forEach(im => im.classList.add('unblur'));
-            outB.querySelectorAll('video').forEach(v => { v.volume = muted ? 0 : Math.min(1, MV * chV('media')); });
+            outB.querySelectorAll('video').forEach(v => vidVol(v));
             outB.querySelectorAll('[data-open]').forEach(a => a.onclick = () => toPortal({ jesa: 'openkey', key: a.dataset.open }));
             S.rstN = (S.rstN || 0) + 1; S.last = Date.now(); if (data.d) readPost({ key: k, t: data.t, d: data.d, by: data.by }); const ck = OPEN_CLUE['r_' + k]; if (ck) setTimeout(() => clue(ck), 1200); saveGame();
           }, 120);
@@ -5580,7 +5705,7 @@ function wizPatch(from) {
     { id: 'cert', memo: '신도 인증 받기', done: () => S.lv >= 2, tips: ['jesa-net 오른쪽 위 ‘신도 인증하기’. 묻는 건 하나뿐이야.', '상 위의 것이 다 똑같이 반짝이지는 않아. 상을 가까이서 본 사람들 글을 찾아봐.', '행렬 때 상에 올라선 사람이 입에 대는 게 무엇인지, 누군가는 봤을 거야.'] },
     { id: 'invest', memo: '조사하기 (오빠 파일 · 검색 · 라디오 · 쪽지)', done: () => S.lv >= 3 || (S.rites || 0) >= 1 || (fnd('cdlog') && S.radioOn && !!S.zip), tips: [() => oppaStep().replace(/\n\s*/g, ' '), '모르는 낱말은 jesa-net 검색창에. 오빠 메모 · 일기 · 쪽지에서 본 말을 그대로 넣어 봐.', '온라인 제사 3회로 3단계 제사처인이 되면 더 많은 게 열려. jesa-net 왼쪽 메뉴 맨 위 ‘온라인 제사 올리기’.'] },
     { id: 'jesa3', memo: '온라인 제사 3회 → 3단계 제사처인', done: () => S.lv >= 3, tips: [() => nextStep().split('\n')[0], () => nextStep().split('\n').slice(1).join(' ').trim() || 'jesa-net 왼쪽 메뉴 맨 위 ‘온라인 제사 올리기’.', '상차림은 글보다 사람이 잘 알아. 게시판에서 이름을 누르면 말을 걸 수 있어.'] },
-    { id: 'recover', memo: '지워진 글 되살리기', done: () => (S.rstN || 0) >= 1, tips: [() => S.recov ? '글은 지워져도 주소는 남아. 지워진 줄에서 마우스 오른쪽 단추를 눌러 봐.' : '오빠도 지워진 글을 되살려 읽었어. 그 방법을 아는 사람이 쪽지를 보낼 거야.', () => S.recov ? '가져온 주소를 되살리기.exe에 넣고 조금 기다리면 돼.' : '3단계 제사처인이 되면 볼 수 있는 것도, 먼저 말을 걸어오는 사람도 늘어.'] },
+    { id: 'recover', memo: '지워진 글 되살리기', done: () => (S.rstN || 0) >= 1, tips: [() => S.recov ? (RCL() === '길게 누르기' ? '글은 지워져도 주소는 남아. 지워진 줄을 손가락으로 길게 눌러 봐.' : '글은 지워져도 주소는 남아. 지워진 줄에서 마우스 오른쪽 단추를 눌러 봐.') : '오빠도 지워진 글을 되살려 읽었어. 그 방법을 아는 사람이 쪽지를 보낼 거야.', () => S.recov ? '가져온 주소를 되살리기.exe에 넣고 조금 기다리면 돼.' : '3단계 제사처인이 되면 볼 수 있는 것도, 먼저 말을 걸어오는 사람도 늘어.'] },
     { id: 'ded', memo: '수사 노트 마지막 장 채우기', done: () => deductionDone(), tips: [() => evd('lastdm') && !S.lastV ? '2호의 마지막 쪽지가 와 있어. 답하기 전에 수사 노트 마지막 장부터 채워.' : '', () => dStep().split('\n')[0], () => dStep().split('\n').slice(1).join(' ').trim() || '수사 보드 맨 위의 물음 카드를 누르면 마지막 장이 열려.',
       () => { const l = [1, 2, 3].filter(b => !dSolved(b) && dGate(b)).flatMap(qLeft)[1]; return l ? `빈 물음이 하나 더 있어. ${QWHERE[l.id]}` : ''; }, () => { const l = [1, 2, 3].filter(b => !dSolved(b) && dGate(b)).flatMap(qLeft)[2]; return l ? `이것도 아직이야. ${QWHERE[l.id]}` : ''; },
       '세 칸을 다 채우면 맞는지 알 수 있어. 막히면 수사 보드에서 빨간 실 끝이 늘어진 카드 둘을 끌어서 맞대 봐. 이으면 물음 아래에 실마리가 적혀.'] },
@@ -5802,10 +5927,9 @@ function wizPatch(from) {
     addEventListener('resize', () => { const R = rowsN(), C = colsN(); icons().forEach(ic => { if (+ic.dataset.r >= R || +ic.dataset.c >= C) { const [c, r] = firstFree(taken([ic])); place(ic, c, r); } }); });
   })();
   function clearDesk() { Object.values(wins).forEach(w => w.remove()); wins = {}; tbar(); $('#desk').style.display = $('#task').style.display = 'none'; }
-  let deskStarted = false;
   function startDesk() {
     $('#desk').style.display = 'block'; $('#task').style.display = 'flex';
-    if (deskStarted) return; deskStarted = true;
+    if (deskStarted) return; deskStarted = true; turnFit();
     try { localStorage.removeItem('jesa_closed'); } catch (e) {}   // 새 판 · 이어하기: 제사넷 주소가 다시 열림 (P10)
     ICONS.forEach(i => addIcon(i));
     $('#recent').innerHTML = [['warn', '⚠️', '주의할 것.txt'], ['writers', '👥', '글쓴이 정리.txt'], ['summary', '📝', '수사_요약.txt'], ['board', '📌', '수사 보드'], ['diary', '📝', '일기.txt'], ['oppa', '📝', '메모.txt']].map(([a, g, n]) => `<div class="mi" data-a="${a}"><span class="g">${g}</span>${n}</div>`).join(''); pixify($('#smenu')); pixify($('#task'));
@@ -5828,7 +5952,9 @@ function wizPatch(from) {
     if (e.target.closest('a[href]')) { closeStart(); return; }   // 의견 · 버그 제보 (새 창)
     const sub = e.target.closest('.mi.sub'); if (sub) { e.stopPropagation(); const on = !sub.classList.contains('open'); [...sub.parentElement.children].forEach(x => x.classList.remove('open')); sub.classList.toggle('open', on); }
   });
-  $('#balloon').onclick = e => { $('#balloon').style.display = 'none'; if (!e.target.closest('.bx') && balloonAct) balloonAct(); };
+  /* 손가락으로 쓰는 기기: 3초 넘게 보인 풍선은 다른 곳을 누르면 비켜 줌 (아래쪽 단추 · 글 칸을 덮고 있지 않게) */
+  addEventListener('touchend', e => { const b = $('#balloon'); if (b.style.display !== 'block' || b.contains(e.target) || Date.now() - (b.__at || 0) < 3000) return; const at = b.__at; setTimeout(() => { if (b.__at === at) b.style.display = 'none'; }, 450); }, { capture: true, passive: true });
+  $('#balloon').onclick = e => { if (e.isTrusted && Date.now() - ($('#balloon').__at || 0) < 600) return;   /* 그 자리의 다른 것을 누르려던 손가락 */ $('#balloon').style.display = 'none'; if (!e.target.closest('.bx') && balloonAct) balloonAct(); };
   $('#tvol').onclick = volPop;
   $('#clock').onclick = () => ACT.datetime(); $('#clock').style.cursor = 'pointer';
   $('#tcd').onclick = () => S.cd ? ACT.cdLabel() : dlg('제사넷 CD (D:)', 'CD를 읽는 중입니다...', 'info');
